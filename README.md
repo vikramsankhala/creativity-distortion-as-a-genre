@@ -62,4 +62,7 @@ Pilot findings, including what fails, are welcome as GitHub issues.
 
 ## Rights
 
-Copyright Vikram Singh Sankhala. No licence has been chosen yet, so default copyright applies.
+Copyright (c) 2026 Vikram Singh Sankhala.
+
+- Code: MIT licence, see `LICENSE`. This includes the lab listings.
+- Text, figures, audio and other content: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0), see `LICENSE-CONTENT.md`. Commercial use of the content, including paid training built on it, needs written permission.
