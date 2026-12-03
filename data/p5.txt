@@ -1,0 +1,161 @@
+=CH|V|Tuning: the distortion nobody can avoid
+LEAD: Twelve pure fifths overshoot seven octaves. Every tuning system is a decision about where to put the excess.
+CASE: A fictional choir in Pune rehearses with an electronic keyboard and keeps drifting. The director, Samuel Pinto, is accused of poor pitch. A singer who trained in Hindustani music says the keyboard is the thing out of tune.
+OBJ: Compute the Pythagorean comma in cents ;; Compare equal, Pythagorean and just intervals ;; Hear a tempered and a pure third
+BODY:
+## The arithmetic
+A pure fifth is the ratio 3:2 and an octave 2:1. Twelve fifths give (3/2) to the twelfth power, which is not 2 to the seventh. The gap, 531441/524288, is the **Pythagorean comma**, about 23.46 cents, where 100 cents make an equal semitone. No power of 3 equals a power of 2, so the circle of pure fifths never closes.
+## Spreading the error
+**Equal temperament** shrinks each fifth by a twelfth of the comma so that all keys sound alike. Zhu Zaiyu published an exact calculation of it in China in 1584. The price is a major third noticeably wider than the pure 5:4. Earlier Western temperaments distributed the error unevenly and gave keys distinct characters.
+## Whose reference
+Hindustani music calls the natural positions **shuddha** swaras and the altered positions **vikrit**: komal, lowered, and tivra, raised. Sa and Pa stay fixed. The word vikrit marks alteration from a reference without making it a fault, and intonation within a raga is shaped by context, ornament and the drone. Against a keyboard, either side can be called distorted. The card forces you to say which.
+LAB: The comma, a table and two thirds you can hear
+```
+import numpy as np, wave
+cents=lambda r:1200*np.log2(r)
+print(f"Pythagorean comma: {cents(1.5**12/2**7):.2f} cents")
+rows=[("fifth",3/2,3/2,7),("major third",5/4,81/64,4),("minor third",6/5,32/27,3),("major second",9/8,9/8,2)]
+print(f"{'interval':13s}{'just':>9s}{'Pythag.':>9s}{'equal':>9s}")
+for n,j,p,s in rows: print(f"{n:13s}{cents(j):9.2f}{cents(p):9.2f}{100*s:9.2f}")
+fs=11025
+def chord(r,sec=1.6):
+    t=np.arange(int(fs*sec))/fs; env=np.minimum(1,np.minimum(t,sec-t)/.05)
+    return env*sum(np.sin(2*np.pi*220*f*k*t)/k for f in (1,r) for k in range(1,7))
+x=np.r_[chord(5/4),np.zeros(fs//3),chord(2**(4/12))]; x=(x/abs(x).max()*.8*32767).astype(np.int16)
+with wave.open("out.wav","wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(fs); w.writeframes(x.tobytes())
+print(f"beat rate between 5th and 4th partials, equal third on 220 Hz: {abs(4*220*2**(4/12)-5*220):.2f} per second")
+```
+NOTE: In the audio the pure third comes first, then the equal one. Listen for the beating in the second.
+STUDIO:
+@ Close the circle :: Twelve fifths :: Compute the final pitch from 220 Hz :: It differs from the octave by the comma
+@ Count beats :: The two thirds :: Count the pulses over one second :: Compare with the printed rate
+@ Own temperament :: Eleven pure fifths :: Find the size of the twelfth :: Name the ugly interval it creates
+@ Drone test :: Sing against a steady tonic :: Move a third slowly until beating stops :: Record the direction moved
+@ Reference swap :: The choir dispute :: Write the card twice, once per reference :: Neither card may use the word wrong
+PITFALLS: Treating equal temperament as nature ;; Reducing raga intonation to a fixed ratio table ;; Comparing intervals in hertz across registers instead of cents
+QA: Why can pure fifths never close the circle? :: A power of 3 is odd and a power of 2 is even, so they are never equal. ;; Which equal-tempered interval departs most visibly in the table? :: The thirds, by roughly 14 to 16 cents from just.
+=CH|V|Dissonance, blue notes and bent pitch
+LEAD: Tension in music is often distance from a stable reference, held long enough to be felt.
+CASE: A fictional advertising studio asks composer Arjun Bhatt for eight bars that sound "wrong, then right" for a repaired-water-pipe campaign. The client wants to know why the first four bars feel uneasy.
+OBJ: Estimate sensory roughness of an interval ;; Explain blue notes and gamaka as controlled departure ;; Compose tension and release with a stated reference
+BODY:
+## Dissonance moves
+What counts as a stable interval has changed across centuries and traditions. Mozart's String Quartet K. 465 (1785) opens with clashes that gave it the nickname "Dissonance". Wagner's Tristan und Isolde, first performed in 1865, delays resolution for hours. Arnold Schoenberg wrote of the emancipation of dissonance: the departure no longer owed a return.
+## Roughness
+Two partials close in frequency produce beating and roughness. Plomp and Levelt (1965) related this to critical bandwidth, and later models, notably Sethares's, sum the roughness over all pairs of partials. The curve dips at simple ratios when the tones have harmonic spectra. It models sensation only. It does not model meaning, memory or style.
+## Bent notes
+Blues **blue notes** sit around the third, fifth and seventh, moving between keyboard pitches. In Indian music **gamaka** and slow oscillation give a note its identity in a raga. In both, a "straight" note can be the error.
+LAB: A roughness curve and a bent note
+```
+import numpy as np, matplotlib.pyplot as plt, wave
+def rough(f1,f2,a1,a2):
+    lo,hi=min(f1,f2),max(f1,f2); s=.24/(.021*lo+19); d=hi-lo
+    return min(a1,a2)*(np.exp(-3.5*s*d)-np.exp(-5.75*s*d))
+def interval(r,base=261.6,n=6):
+    P=[(base*k,.88**k) for k in range(1,n+1)]+[(base*r*k,.88**k) for k in range(1,n+1)]
+    return sum(rough(a[0],b[0],a[1],b[1]) for i,a in enumerate(P) for b in P[i+1:])
+R=np.linspace(1,2.05,600); C=[interval(r) for r in R]
+for n,r in [("minor second",16/15),("tritone",2**.5),("major third",5/4),("fifth",3/2),("octave",2)]:
+    print(f"{n:13s} roughness {interval(r):.3f}")
+plt.figure(figsize=(7,2.8)); plt.plot(R,C,color="#0E7C7B")
+for r,l in [(6/5,"6:5"),(5/4,"5:4"),(4/3,"4:3"),(3/2,"3:2"),(2,"2:1")]: plt.axvline(r,color="#bbb",lw=.7); plt.text(r,max(C)*.95,l,fontsize=8,ha="center")
+plt.xlabel("frequency ratio"); plt.ylabel("modelled roughness"); plt.tight_layout(); plt.savefig("fig.svg")
+fs=11025; t=np.arange(int(fs*2.4))/fs
+semis=np.interp(t,[0,.5,1.2,1.7,2.4],[3,3,3.5,4,4]) + .25*np.sin(2*np.pi*5*t)*(t>1.7)
+ph=2*np.pi*np.cumsum(261.6*2**(semis/12))/fs
+x=(np.sin(ph)+.4*np.sin(2*ph)+np.sin(2*np.pi*261.6*t)*.6)*np.minimum(1,np.minimum(t,2.4-t)/.08)
+x=(x/abs(x).max()*.8*32767).astype(np.int16)
+with wave.open("out.wav","wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(fs); w.writeframes(x.tobytes())
+```
+NOTE: The audio holds a tonic while a second voice slides from a minor to a major third and then oscillates. The graph uses a simplified Sethares-style formula.
+STUDIO:
+@ Rank first :: Five intervals :: Rank them by ear, then run the model :: Discuss every disagreement
+@ Spectrum swap :: The lab :: Remove all but the first partial :: Watch the dips vanish and explain
+@ Delay :: A four-chord phrase :: Postpone the home chord by four bars :: The listener can still predict it
+@ Bend :: One sustained note :: Slide into it from three starting points :: Keep the arrival pitch fixed
+@ Eight bars :: The water-pipe brief :: Write wrong then right with an original motif :: State the reference the listener is given
+PITFALLS: Equating roughness with ugliness ;; Notating a blue note as a plain flat and playing it that way ;; Using tension that never establishes what it departs from
+QA: What does the roughness model leave out? :: Context, memory, style and meaning. ;; Why must a bent note keep a reference? :: Without a pitch to depart from, the bend cannot be heard as a bend.
+=CH|V|Bending time: rubato, swing and phase
+LEAD: A metronome is a reference. Performers earn their living by leaving it and by letting you feel where it is.
+CASE: A fictional dance school finds that students lose their place when a pianist plays "expressively". The teacher, Farida Contractor, needs to know how far time may bend before the dancers are lost.
+OBJ: Measure timing deviation from a grid ;; Distinguish borrowed from stolen time ;; Build a phase process
+BODY:
+## Three kinds of bend
+**Rubato**, robbed time, stretches and compresses beats. In one common ideal the time taken is paid back within the phrase, so the bar lines stay put. **Swing** splits a beat unequally in a repeating way: a systematic transformation, with ratios that vary with tempo and player. **Phase** lets two identical loops run at slightly different speeds. Steve Reich's It's Gonna Rain (1965) and Piano Phase (1967) made the process itself the piece.
+## Indian cycles
+In tala practice a performer may displace phrases against the cycle with great freedom and then land precisely on sam, its first beat. The landing is the invariant that makes the displacement thrilling instead of lost.
+## Measures
+For a performance: the root mean square of onset minus grid, and the net drift at phrase ends. Low drift with high deviation is rubato with repayment. High drift is a tempo change.
+LAB: Rubato repaid, swing and phase
+```
+import numpy as np, matplotlib.pyplot as plt
+beat=.5; n=16; grid=np.arange(n+1)*beat
+def perform(amount):
+    stretch=1+amount*np.sin(2*np.pi*(np.arange(n)+.5)/8)     # each 8-beat phrase repays itself
+    return np.r_[0,np.cumsum(beat*stretch)]
+for amt in (.05,.15,.30):
+    on=perform(amt); dev=on-grid
+    print(f"rubato {amt:.2f}: rms deviation {np.sqrt((dev**2).mean())*1000:5.0f} ms, drift at phrase end {abs(dev[8])*1000:4.1f} ms")
+for r in (1.0,1.5,2.0): print(f"swing {r}:1  off-beat falls at {r/(1+r):.2f} of the beat")
+plt.figure(figsize=(7,3))
+pattern=np.array([1,1,1,0,1,1,0,1,0,1,1,0]); 
+for rep in range(13):
+    a=np.flatnonzero(pattern)+12*rep; b=np.flatnonzero(np.roll(pattern,-rep))+12*rep
+    plt.plot(a,[rep+.15]*len(a),"|",color="#1F3A5F",ms=9); plt.plot(b,[rep-.15]*len(b),"|",color="#0E7C7B",ms=9)
+plt.xlabel("pulse"); plt.ylabel("phase step"); plt.tight_layout(); plt.savefig("fig.svg")
+agree=[int((pattern==np.roll(pattern,-k)).sum()) for k in range(13)]
+print("agreement at each phase step:",agree)
+```
+NOTE: The agreement count returns to 12 at the end of the cycle. The pattern drawn is an original twelve-pulse figure.
+STUDIO:
+@ Tap and measure :: Any steady song of yours :: Tap along, log times and compute rms deviation :: Report drift separately
+@ Repay :: Eight beats :: Slow the first four and recover :: Beat nine lands within 50 ms
+@ Swing dial :: One bar of eighths :: Play at 1:1, 1.5:1 and 2:1 :: Listeners sort them
+@ Land on one :: A sixteen-beat cycle :: Improvise across it and return :: A partner claps only beat one
+@ Phase by hand :: Two people and one clapped pattern :: One shifts a pulse every four rounds :: Both end in unison
+PITFALLS: Rubato that is only unsteadiness ;; Quantising every performance back to the grid and calling it correction ;; A phase process with no audible start to measure from
+QA: What distinguishes repaid rubato from tempo drift? :: Net displacement returns to near zero at phrase ends. ;; What is the invariant in the tala example? :: Arrival on sam.
+=CH|V|Noise made musical: clipping, tape and tuning software
+LEAD: Equipment designed to stay clean produced sounds that musicians then paid to reproduce.
+CASE: A fictional band in Thane has one amplifier and a noise complaint. Guitarist Neil Rodrigues wants the sound of an amplifier at full volume at the level of a conversation.
+OBJ: Shape a wave and predict its new harmonics ;; Measure total harmonic distortion ;; Place tape and pitch-correction artefacts on the card
+BODY:
+## Accident to method
+On Rocket 88, recorded in 1951, Willie Kizart's guitar came through a damaged amplifier with a buzzing edge. Link Wray's Rumble (1958) used deliberately abused equipment, by his account including a punctured speaker. In 1962 the Maestro FZ-1 Fuzz-Tone put the effect in a box. In a decade a fault became a product.
+## Tape and correction
+Pierre Schaeffer's musique concrete, from 1948, composed with recorded sound that was cut, slowed and reversed. Pitch-correction software, released by Antares as Auto-Tune in 1997, was built to be unnoticed; Cher's "Believe" (1998) set it so hard that the correction became the voice.
+## Chebyshev's trick
+The Chebyshev polynomial T_n satisfies T_n(cos x) = cos nx. Feed a full-level cosine through T_3 and only the third harmonic comes out. A weighted sum of these polynomials designs a chosen harmonic recipe, exactly, at that input level.
+LAB: Soft clipping, a Chebyshev recipe and THD
+```
+import numpy as np, matplotlib.pyplot as plt, wave
+fs=11025; f=220; t=np.arange(fs)/fs; x=np.cos(2*np.pi*f*t)
+def harmonics(y,k=7):
+    Y=np.abs(np.fft.rfft(y))*2/len(y); return np.array([Y[f*i] for i in range(1,k+1)])
+def thd(y): h=harmonics(y); return np.sqrt((h[1:]**2).sum())/h[0]
+for drive in (.5,2,8):
+    y=np.tanh(drive*x)/np.tanh(drive); print(f"drive {drive:3}: THD {100*thd(y):5.1f} %   harmonics 1-5: {np.round(harmonics(y)[:5],3)}")
+T=np.polynomial.chebyshev.chebval(x,[0,1,.5,.25])
+print("Chebyshev recipe 1, .5, .25 gives:",np.round(harmonics(T)[:4],3))
+fig,ax=plt.subplots(1,2,figsize=(8,2.6))
+for d in (.5,2,8): ax[0].plot(t[:100]*1000,(np.tanh(d*x)/np.tanh(d))[:100],label=f"drive {d}")
+ax[0].set_xlabel("ms"); ax[0].legend(fontsize=7,frameon=False)
+ax[1].stem(range(1,8),harmonics(np.tanh(8*x))); ax[1].set_xlabel("harmonic"); plt.tight_layout(); plt.savefig("fig.svg")
+notes=[110,110,146.8,130.8]
+def tone(hz,d,sec=.55):
+    tt=np.arange(int(fs*sec))/fs; s=(np.sin(2*np.pi*hz*tt)+.7*np.sin(2*np.pi*hz*1.4983*tt))*np.exp(-2.2*tt)
+    return np.tanh(d*s)/np.tanh(d)*np.exp(-.8*tt)
+y=np.r_[np.concatenate([tone(h,.6) for h in notes]),np.zeros(fs//3),np.concatenate([tone(h,9) for h in notes])]
+y=(y/abs(y).max()*.7*32767).astype(np.int16)
+with wave.open("out.wav","wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(fs); w.writeframes(y.tobytes())
+```
+NOTE: The same original four-note riff plays clean, then driven. tanh is symmetric, so even harmonics stay at zero. The code aliases at high drive; a studio effect would oversample.
+STUDIO:
+@ Asymmetry :: The tanh shaper :: Add a constant offset before clipping :: Even harmonics appear
+@ Recipe :: Harmonics 1, 0, 0.5 :: Build it with Chebyshev weights :: Verify with the harmonics function
+@ Reverse :: A spoken word you record :: Play it backwards and describe what survives :: Name the invariant
+@ Hard tune :: A sung scale :: Snap pitches to semitones in code or software :: State whether listeners should be told
+@ Level safety :: Your driven file :: Check peak and listen at low volume first :: Protect hearing
+PITFALLS: Judging distortion by loudness ;; Forgetting that harmonic recipes change with input level ;; Compressing everything until no dynamic reference remains
+QA: Why does tanh give only odd harmonics? :: It is an odd function applied to a symmetric wave. ;; What changed between Auto-Tune's purpose and its use on Believe? :: A concealed correction became a foregrounded, audible effect.

@@ -1,0 +1,71 @@
+=CH|VI|One yardstick for four arts
+LEAD: A shared card does not make a shared number. This chapter finds what can be compared and says what cannot.
+CASE: The jury of a fictional interdisciplinary prize must rank a lipogram, a pavement anamorphosis, a map and a fuzz study by "degree of distortion". The chair, Professor Vandana Joshi, suspects the question is badly put.
+OBJ: Compute a rank-based distortion across any ordered reference ;; Explain why measures from different domains do not add ;; Report a profile instead of a score
+BODY:
+## What transfers
+Every case in this book has some relation worth preserving: which event came first, which city is nearer, which note is higher, which feature is larger. For ordered relations one measure travels well: the fraction of pairs whose order is reversed. It is 0 for faithful order, 1 for complete reversal and about one half for a random shuffle. You met it in the order plot.
+## What does not
+The fraction says nothing about how much a stretch matters, how surprising it is or what it is for. Total harmonic distortion in per cent and metric distortion as a ratio do not share a unit. Adding them is like adding kilograms to minutes.
+## Profiles
+Report five lines: reference, measure with its unit, amount, invariant held (checked how), and audience reading (tested how). Compare works within a measure and discuss them across measures.
+| Art | Natural measure | Typical invariant | Audience check |
+| Literature | order inversions, grade of hyperbole | grammar, checkable events | reader reconstruction |
+| Mathematics | stretch ratio, area factor | angle, area, connectivity | proof or computation |
+| Art | angle of view, difference from average | likeness, contact of parts | naming test |
+| Music | cents, THD, timing rms | pitch class, downbeat | listening test |
+LAB: The same inversion measure on four references
+```
+import itertools
+def inv(ref,new):
+    pos={v:i for i,v in enumerate(new)}; P=list(itertools.combinations(ref,2))
+    return sum(pos[a]>pos[b] for a,b in P)/len(P)
+cases={
+ "story: order of events":(list("ABCDEFG"),list("GABCDEF")),
+ "map: depots by distance":(["Dadar","Kurla","Vashi","Thane","Belapur"],["Dadar","Vashi","Kurla","Thane","Belapur"]),
+ "face: features by size":(["eye","nose","mouth","brow","ear"],["eye","nose","mouth","brow","ear"]),
+ "melody inverted":([1,2,3,4,5],[5,4,3,2,1])}
+for n,(r,x) in cases.items(): print(f"{n:26s}{inv(r,x):.2f}")
+```
+NOTE: The caricatured face scores 0 because it keeps rank order while changing size. A measure is blind to everything it was not built to see.
+STUDIO:
+@ Profile two :: A map and a poem :: Write five-line profiles :: No combined score
+@ Blind spot :: The inversion measure :: Find a large distortion it scores as zero :: Explain
+@ Better measure :: Your blind spot :: Propose a second measure :: State its unit
+@ Jury rule :: The prize :: Write a ranking rule within one art :: Another juror reproduces the ranking
+@ Audience test :: Any piece from your studios :: Ask five people to name the reference :: Report the count
+PITFALLS: Averaging incompatible measures ;; Rewarding the largest number ;; Skipping the human reading test because a computed figure exists
+QA: What does an inversion fraction of 0.5 suggest? :: About as shuffled as a random order. ;; Why not add THD to metric distortion? :: They measure different relations in different units.
+=CH|VI|When distortion deceives: charts, propaganda and synthetic media
+LEAD: The sixth field of the card carries the ethics. The same bend can teach, delight or cheat.
+CASE: A fictional coaching institute circulates a bar chart in which a rise from 71 to 74 per cent looks like a fourfold leap, and a short clip in which its founder's cloned voice praises results. A parent, Mrs. Sunita Gokhale, asks whether either is allowed.
+OBJ: Compute a lie factor for a chart ;; Write disclosure that matches the medium ;; Know where law now requires labels
+BODY:
+## Charts
+Darrell Huff's How to Lie with Statistics (1954) catalogued the cut axis and its relatives. Edward Tufte later defined the **lie factor**: the size of the effect shown in the graphic divided by the size of the effect in the data. A faithful graphic is near 1.
+## Propaganda
+Propaganda commonly keeps a true-looking invariant, a real photograph or a real figure, and distorts selection, scale or context. It fails the disclosure field by design.
+## Synthetic media and the law
+In the European Union, the transparency duties in Article 50 of the AI Act, including disclosure of deepfakes, have applied since 2 August 2026, with a transition to December 2026 for one marking duty on systems already on the market. In India, an amendment to the IT Rules covering synthetically generated information came into force on 20 February 2026 and asks for labelling. Read the current official text before relying on either summary; this book is not legal advice.
+## A disclosure standard
+Say **what** was altered, **how**, and **against what reference**, in the same medium and at the same moment as the work: visible for images, audible for audio, in the caption for a chart. Satire and fiction may disclose through form, but only if a competent member of the actual audience will read it that way.
+LAB: The lie factor of a cut axis
+```
+import matplotlib.pyplot as plt
+a,b=71,74
+def lie(base): shown=((b-base)-(a-base))/(a-base); true=(b-a)/a; return shown/true
+for base in (0,50,69,70): print(f"axis from {base:2d}: lie factor {lie(base):6.1f}")
+fig,ax=plt.subplots(1,2,figsize=(6.4,2.8))
+for x,base,t in zip(ax,(70,0),("axis cut at 70","axis from 0")):
+    x.bar(["last year","this year"],[a,b],color=["#C9D7E8","#1F3A5F"]); x.set_ylim(base,76); x.set_title(f"{t}: lie factor {lie(base):.0f}")
+plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: With the axis cut at 70 the second bar is four times the first for a rise of about four per cent.
+STUDIO:
+@ Repair :: A misleading chart you meet this week :: Redraw it and print both lie factors :: The data is unchanged
+@ Caption :: A retouched event photo :: Disclose in one sentence :: What, how and reference all present
+@ Spoken label :: A cloned-voice demo made with consent :: Write the audible notice :: It is heard before the content
+@ Satire check :: Your Chapter 3 column :: Show it to someone outside your circle :: If read as true, redesign the signals
+@ Refuse :: A request to fake a testimonial :: Write the refusal and an honest alternative :: No invented speaker
+PITFALLS: A label in tiny type far from the content ;; Cloning a voice or face without consent ;; Assuming that a creative label excuses a factual deception
+QA: What is a lie factor? :: Effect shown divided by effect in the data. ;; Which card field does fraud falsify? :: Disclosure.

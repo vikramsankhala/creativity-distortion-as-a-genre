@@ -1,0 +1,68 @@
+=CH|VI|Order inside distortion, distortion inside order
+LEAD: The two poles do not only face each other. Look closely at a distortion and you often find an order, itself bent. Look closely at an order and you find small distortions that it carries, and sometimes needs.
+CASE: A fictional percussion teacher, Meera Kulkarni, records a student who "keeps rushing". Measured against a metronome the strokes are uneven. Measured against a long short long short pattern that slowly tightens and relaxes, most of the unevenness disappears. The question is no longer whether there is order, but which order, at which depth, and how bent.
+OBJ: Peel a recorded irregularity into nested layers of order ;; Test whether a claimed hidden order is better than chance ;; Identify distortion that an apparently exact order contains
+BODY:
+## Order inside distortion
+A distortion applied by a rule leaves the fingerprint of the rule. The stretch on a Mercator map depends only on latitude, so it is the same all along each parallel and mirrored across the equator. A swirl whose strength depends only on radius keeps rotational symmetry while destroying straight lines. A lipogram bends vocabulary under one perfectly strict prohibition. Swing divides a beat unequally, and does so again on the next beat.
+The hidden order is rarely the original one returned. It is **discernible but distorted**: a period that drifts, a symmetry that holds only approximately, a rule with exceptions.
+## Distortion inside order
+Run the argument the other way. Equal temperament is a regular grid of pitches in which every fifth is slightly narrow. Many classical Greek columns swell slightly (entasis) within a strict colonnade. A metrical poem keeps its count while speech stress pulls against it. Penrose tilings use few shapes under exact matching rules and show local five-fold order, yet never repeat by translation. Quasicrystals, reported by Dan Shechtman and colleagues in 1984, showed that matter can be sharply ordered without a repeating lattice.
+## Order inside disorder
+The logistic map x to r x (1 minus x) is chaotic for many values of r near 4. Inside that range lie windows of exact periodic behaviour, the widest beginning at r = 1 + √8, about 3.828, with period three. Just below it the orbit almost repeats every third step, then bursts away: an order visibly present and visibly failing.
+## Nesting, written on the card
+Treat each layer as its own card. The residual of one layer is the material of the next.
+| Layer | Reference | Transformation found | What remains |
+| 0 | metronome grid | none fitted | all the unevenness |
+| 1 | steady tempo, fitted | change of speed | pattern and drift |
+| 2 | layer 1 | alternate long and short | drift |
+| 3 | layer 2 | slow swell and relax | small irregular residue |
+## Face to face in the four arts
+| Art | Order found within a distortion | Distortion found within an order |
+| Literature | a nonsense poem with strict metre | a sonnet whose stresses strain the metre |
+| Mathematics | periodic windows within chaos | non-repeating tiling under exact rules |
+| Art | a regular rhythm of facets or glitch rows | entasis, a deliberate uneven cell |
+| Music | swing ratio, a repeated detune | tempered fifths, microtiming |
+## The discipline this needs
+People find patterns in noise very readily. Name the order before looking at new data, count how many numbers you fitted, and compare with a shuffled version. A layer that explains shuffled data equally well explains nothing.
+> A hidden order is a claim. It earns belief when it predicts material it was not fitted to.
+LAB: Peeling the layers of an uneven pulse
+```
+import numpy as np, matplotlib.pyplot as plt
+rng=np.random.default_rng(7); n=np.arange(96)
+# synthetic performance: tempo, long-short swing, a slow swell of period 32, small noise (milliseconds)
+onset=250*n + 40*(n%2) + 60*np.sin(2*np.pi*n/32) + rng.normal(0,6,len(n))
+def design(i,level):
+    c=[np.ones_like(i,float),i.astype(float)]
+    if level>=2: c.append((i%2).astype(float))
+    if level>=3: c+=[np.sin(2*np.pi*i/32),np.cos(2*np.pi*i/32)]
+    return np.array(c).T
+train,test=n[:64],n[64:]
+def rms(y,level):
+    w=np.linalg.lstsq(design(train,level),y[train],rcond=None)[0]
+    return np.sqrt(np.mean((y[test]-design(test,level)@w)**2)), y-design(n,level)@w
+gaps=np.diff(onset,prepend=onset[0]-250); shuffled=np.cumsum(rng.permutation(gaps))
+fig,ax=plt.subplots(3,1,figsize=(7,4.8),sharex=True)
+names={1:"steady tempo",2:"+ long-short",3:"+ slow swell"}
+for a,(lv,nm) in zip(ax,names.items()):
+    e,res=rms(onset,lv); s,_=rms(shuffled,lv)
+    print(f"{nm:14s} held-out error {e:6.1f} ms   shuffled control {s:6.1f} ms")
+    a.plot(n,res,color="#0E7C7B"); a.axvline(63.5,color="#999",ls=":"); a.set_title(f"left over after {nm}",fontsize=9)
+ax[2].set_xlabel("stroke number (fitted left of the line, tested right)"); plt.tight_layout(); plt.savefig("fig.svg")
+def orbit(r):
+    x=.5
+    for _ in range(2000): x=r*x*(1-x)
+    s=0
+    for _ in range(4000): x=r*x*(1-x); s+=np.log(abs(r*(1-2*x))+1e-300)
+    return s/4000
+for r in (3.80,3.835,3.90): print(f"r={r}: divergence rate {orbit(r):+.3f} ({'ordered' if orbit(r)<0 else 'chaotic'})")
+```
+NOTE: Each added layer lowers the error on strokes that were not used for fitting, down to about the size of the planted noise. The shuffled control stays far worse. The middle value of r is ordered although its neighbours on both sides are chaotic. The data are synthetic, so the planted order is known; with a real player it is only a hypothesis.
+STUDIO:
+@ Peel a pulse :: Forty claps recorded as times :: Fit tempo, then an alternating pattern :: Error on unused claps falls
+@ Rule inside bend :: A swirl or map projection :: Name a symmetry of the distortion itself :: Verify at ten points
+@ Bend inside rule :: Eight lines of strict metre :: Mark where speech stress pulls against it :: Two readers largely agree
+@ False order :: Thirty die rolls :: Invent a pattern, then test it on thirty more :: Report the failure or success
+@ Compose a nest :: A four-bar rhythm :: Add swing, then a slow drift to the swing :: A listener names at least one layer
+PITFALLS: Adding fitted terms until any data look ordered ;; Judging the fit on the data used to make it ;; Calling an approximate symmetry exact ;; Treating every irregularity as a secret message
+QA: What does discernible but distorted order mean? :: A rule that can still be detected and predicts something, though it holds only approximately or drifts. ;; Why use a shuffled control? :: To see whether the claimed order does better than the same amounts in random sequence. ;; Give a distortion inside an order. :: Narrowed fifths inside the regular grid of equal temperament.

@@ -1,0 +1,145 @@
+=CH|VII|Design: the bend that helps someone act
+LEAD: Design distorts in order to be used. A control grows, a distance shrinks, a rare action moves out of the way. The reference is the person's task, and the test is whether they can do it.
+CASE: A fictional pharmacy kiosk in Nerul has twelve equal buttons. One of them, repeat my last order, is what most visitors want. The designer, Farah Shaikh, is asked to keep the screen tidy and the queue short. Equality of buttons is the first thing in question.
+OBJ: Use target size and distance to compare layouts ;; Say what a deliberate inequality protects and what it costs ;; Test a bent layout against the even one with people
+BODY:
+## Useful inequality
+An even grid treats all actions as alike. People do not. Enlarging the frequent target and moving it near the starting hand is a distortion of equality in favour of effort.
+## A measure
+Fitts's law, from Paul Fitts's experiments of 1954, relates movement time to an index of difficulty. A common form is log2(distance/width + 1), in bits. It predicts pointing effort, not understanding, trust or error cost.
+## Face to face
+| Order | Distortion | Gain | Cost |
+| equal button sizes | one enlarged | faster frequent action | others harder to find |
+| fixed menu order | frequent items first | fewer movements | memory of place disturbed |
+| true time | progress shown in stages | sense of position | can mislead if stages are uneven |
+## What must not bend
+Keep a safe distance between a frequent action and a destructive one. Do not enlarge the choice that benefits the seller and shrink the one the person came to make.
+LAB: Even grid against a weighted layout
+```
+import numpy as np, matplotlib.pyplot as plt
+use=np.array([.55,.15,.10,.08,.07,.05])                    # invented share of visits
+def ID(pos,w,start=(0,0)): return np.log2(np.linalg.norm(np.array(pos)-start,axis=1)/np.array(w)+1)
+even=[(-6,5),(0,5),(6,5),(-6,9),(0,9),(6,9)]; we=[4]*6
+bent=[(0,4),(-6,8),(6,8),(-6,12),(0,12),(6,12)]; wb=[8,4,4,3,3,3]
+fig,ax=plt.subplots(1,2,figsize=(7,3.4))
+for a,(n,p,w) in zip(ax,(("even grid",even,we),("weighted",bent,wb))):
+    d=ID(p,w); print(f"{n:10s} expected difficulty {use@d:.2f} bits   rarest action {d[-1]:.2f} bits")
+    for i,((x,y),s) in enumerate(zip(p,w)):
+        a.add_patch(plt.Rectangle((x-s/2,y-1.2),s*.92,2.4,color="#0E7C7B" if i==0 else "#1F3A5F")); a.text(x-s*.04,y,str(i+1),color="white",ha="center",va="center")
+    a.plot(0,0,"o",color="#E8A317",ms=9); a.set_xlim(-9,9); a.set_ylim(-1,14); a.set_title(n); a.axis("off")
+plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The weighted layout lowers the expected difficulty and raises it for the rarest action. Both numbers belong in the decision. The shares are invented; measure your own, and watch real people before shipping.
+STUDIO:
+@ Count the taps :: A kiosk, app or form you use :: Record steps for your most frequent task :: A second person gets the same count
+@ Bend one target :: A paper screen mock-up :: Enlarge the frequent action :: Five people find it and a rare action
+@ Protect the dangerous :: Any screen with delete :: Increase its distance or friction :: Accidental trials do not trigger it
+@ Hand span :: Your phone held in one hand :: Map easy and hard regions :: Try both hands
+@ Cost column :: Your redesign :: Name who is now worse off :: One mitigation recorded
+PITFALLS: Optimising the average person only ;; Moving things so often that habit fails ;; Treating a pointing model as proof of usability
+QA: What does a larger index of difficulty predict? :: Longer, more demanding pointing. ;; What must a weighted layout report besides the gain? :: Who or which action became harder.
+=CH|VII|Optical corrections: distorting so that it looks right
+LEAD: Some design distortions are meant to disappear. A letter is drawn too tall, a road word far too long, so that the eye receives something that seems correct.
+CASE: A fictional campus in Taloja paints SLOW on its approach road. From the driver's seat the word looks squashed and unreadable. The facilities lead, Joseph Dsouza, needs to know how long the letters should be.
+OBJ: Compute how much a ground letter must be lengthened for a given viewpoint ;; Explain why geometrically equal can look unequal ;; State the viewpoint a correction is designed for
+BODY:
+## Road lettering
+A word on the road is seen at a grazing angle, which shortens it. Lengthening the letters along the direction of travel is anamorphosis in public service. Chapter 11 gives the geometry.
+## Type and layout
+Type designers commonly let round letters overshoot the baseline and the cap height so that they appear the same size as flat ones. A mark placed at the exact centre of a frame often looks low, so designers raise it. These are habits of craft: check them with your own eyes and readers.
+## The card here
+The reference is how the thing should appear. The distortion is applied to the object so that perception undoes it. The invariant is apparent shape, and it holds only for the stated viewer.
+> A correction for one viewpoint is a distortion from every other.
+LAB: How long must a letter on the road be?
+```
+import numpy as np, matplotlib.pyplot as plt
+h=1.2                                       # driver eye height in metres (assumed)
+for D in (10,20,40):
+    angle=np.arctan(h/D); factor=1/np.sin(angle)
+    print(f"viewed from {D:2d} m: grazing angle {np.degrees(angle):4.1f} deg, lengthen about {factor:4.1f} times")
+D=np.linspace(6,50,200); plt.figure(figsize=(7,2.8)); plt.plot(D,1/np.sin(np.arctan(h/D)),color="#0E7C7B")
+plt.xlabel("viewing distance (m)"); plt.ylabel("lengthening factor"); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The factor grows almost in proportion to distance, so no single length is right everywhere. This is a small-letter approximation. Real road markings follow the road authority's standards; do not paint a public road from this exercise.
+STUDIO:
+@ Floor word :: Paper letters on a corridor floor :: Lengthen for one standing point :: A viewer there reads them as normal
+@ Overshoot :: A circle and a square of equal height :: Adjust until they look equal :: Three people compare
+@ Optical centre :: One dot in a frame :: Place it where it looks central :: Measure the offset
+@ Wrong seat :: Your floor word :: Photograph from another point :: Describe the failure
+@ Viewpoint label :: Any correction :: State for whom it works :: Included in the drawing
+PITFALLS: Forgetting that eye heights differ ;; Trusting measurement over looking, or looking over measurement ;; Painting where it could distract or mislead traffic
+QA: Why lengthen a road letter? :: The grazing view shortens it. ;; For whom is the correction exact? :: For the viewpoint it was computed for.
+=CH|VII|Bending space to show relations: fisheye and cartogram
+LEAD: Information design often gives more room to what matters now. The map is distorted so that attention has somewhere to go.
+CASE: A fictional water utility in Karjat must show 400 valves on one control screen. The operator, Sunita Pawar, needs detail near a fault without losing sight of the whole network.
+OBJ: Apply a fisheye transformation and name what it preserves ;; Build a simple cartogram where area carries a value ;; Disclose a focus distortion on the screen itself
+BODY:
+## Fisheye views
+George Furnas described generalised fisheye views in 1986: show detail near the focus and only major landmarks far away. Manojit Sarkar and Marc Brown gave a graphical version in 1992, magnifying positions around a focus.
+## Cartograms
+A cartogram lets area stand for a quantity other than land. Geography bends so that population, votes or water use can be compared by size.
+## Invariants to choose
+| Technique | Keeps | Gives up |
+| fisheye | neighbourhood order | distances and scale |
+| bar cartogram | rank and share | shape and position |
+| transit diagram | connections | geography |
+## Disclose in place
+Mark the lens, keep a small true-scale inset, and never let a viewer measure distance on a bent screen without saying so.
+LAB: A fisheye lens on a grid, and an area-true strip
+```
+import numpy as np, matplotlib.pyplot as plt
+def lens(v,d=3.0): return np.sign(v)*(d+1)*np.abs(v)/(d*np.abs(v)+1)        # Sarkar-Brown style, v in [-1,1]
+g=np.linspace(-1,1,13); s=np.linspace(-1,1,200)
+fig,ax=plt.subplots(1,3,figsize=(8,2.9))
+for k in g:
+    ax[0].plot(s,0*s+k,color="#9aa5b1",lw=.7); ax[0].plot(0*s+k,s,color="#9aa5b1",lw=.7)
+    ax[1].plot(lens(s),0*s+lens(k),color="#0E7C7B",lw=.7); ax[1].plot(0*s+lens(k),lens(s),color="#0E7C7B",lw=.7)
+use=np.array([40,25,20,10,5]); left=0
+for i,u in enumerate(use):
+    ax[2].add_patch(plt.Rectangle((left,0),u,1,color=["#1F3A5F","#0E7C7B"][i%2])); ax[2].text(left+u/2,.5,"ABCDE"[i],color="white",ha="center"); left+=u
+ax[2].set_xlim(0,100); ax[2].set_ylim(-.5,1.5)
+for a,t in zip(ax,("even grid","fisheye","width = water use")): a.set_title(t,fontsize=10); a.axis("off"); 
+ax[0].set_aspect("equal"); ax[1].set_aspect("equal"); plt.tight_layout(); plt.savefig("fig.svg")
+for x in (0,.1,.5,1): print(f"true position {x:4.2f} shown at {lens(np.array(x)):.2f}")
+h=1e-6; print(f"scale at focus {lens(np.array(h))/h:.2f}, at edge {(lens(np.array(1))-lens(np.array(1-h)))/h:.2f}")
+```
+NOTE: The centre is magnified four times and the edge shrunk to a quarter, while order along each axis and the outer boundary are kept.
+STUDIO:
+@ Desk fisheye :: A drawing of your neighbourhood :: Enlarge around home :: Order of streets unchanged
+@ Cartogram :: Time spent in one day :: Draw rooms sized by hours :: Areas add to the whole
+@ Inset :: Your fisheye :: Add a true-scale thumbnail :: A viewer locates the focus on both
+@ Two foci :: A network sketch :: Magnify two places :: State what happens between them
+@ Misread :: Your cartogram :: Ask someone to judge a distance :: Add the warning they needed
+PITFALLS: A lens with no sign that it is a lens ;; Magnification that hides an alarm outside the focus ;; Area scaled by radius, which exaggerates
+QA: What does a fisheye preserve? :: Order and neighbourhood, not distance. ;; Why scale area and not side length? :: The eye compares areas, and scaling both sides squares the effect.
+=CH|VII|Deceptive design and its repair
+LEAD: The same tools that help a person act can steer them against their interest. Here the sixth field of the card becomes law in some places.
+CASE: A fictional streaming service takes two taps to join and nine screens to leave. A new designer, Imran Qureshi, is asked to make the leaving "more engaging". He draws both journeys side by side.
+OBJ: Compare the effort of joining and leaving ;; Recognise steering patterns and name who gains ;; Redesign for symmetry of choice
+BODY:
+## Distorted choice
+A deceptive pattern bends effort, salience or timing so that the choice that serves the provider is the easy one: a hidden cancel link, a false countdown, an item slipped into the basket.
+## What some rules say
+India's Central Consumer Protection Authority notified Guidelines for Prevention and Regulation of Dark Patterns on 30 November 2023, listing 13 specified patterns, including the subscription trap. In the European Union, Article 25 of the Digital Services Act bars online platforms from designing interfaces that deceive or manipulate their users. Read the current text and take advice for your own case.
+## Symmetry as a repair
+Hold the two journeys against each other. Is leaving as findable as joining? Is no as large as yes? Symmetry of choice is not the whole of fairness, but a large asymmetry demands a reason.
+LAB: Asymmetry between joining and leaving
+```
+import numpy as np, matplotlib.pyplot as plt
+flows={"before":{"join":[2,1],"leave":[9,6]},"after":{"join":[2,1],"leave":[3,1]}}   # (screens, fields), invented
+cost=lambda f: 3*f[0]+5*f[1]                                                        # seconds, a rough assumption
+fig,ax=plt.subplots(figsize=(6,2.8))
+for i,(n,f) in enumerate(flows.items()):
+    j,l=cost(f["join"]),cost(f["leave"]); print(f"{n:6s} join {j:2d}s  leave {l:2d}s  asymmetry {l/j:.1f}")
+    ax.bar(i-.18,j,.34,color="#0E7C7B",label="join" if i==0 else None); ax.bar(i+.18,l,.34,color="#E8A317",label="leave" if i==0 else None)
+ax.set_xticks([0,1],list(flows)); ax.set_ylabel("estimated seconds"); ax.legend(); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The invented service falls from an asymmetry of about five to about one and a quarter. The timing model is crude; time real people, and count those who give up.
+STUDIO:
+@ Two journeys :: A service you can inspect :: Count screens to join and to leave :: Stop before any real cancellation or payment
+@ Equal buttons :: A consent box mock-up :: Give yes and no equal weight :: Testers say neither is pushed
+@ Honest urgency :: A sale banner :: State the real end and stock :: Both can be verified
+@ Name the pattern :: A screenshot you made of a mock-up :: Identify what is bent and who gains :: Another reader agrees
+@ Refusal memo :: A request to hide cancellation :: Write the refusal and the alternative :: Cites the rule you checked
+PITFALLS: Calling manipulation engagement ;; Fixing the button and leaving the hidden fee ;; Assuming one country's rules apply everywhere
+QA: What is a subscription trap? :: A design that makes cancelling impossible, hidden or needlessly complex. ;; What does symmetry of choice test? :: Whether declining or leaving is as easy as accepting or joining.

@@ -1,0 +1,102 @@
+=CH|I|What distortion is
+LEAD: A distortion is a departure from something you can still recognise. Remove the departure and you have a copy; remove the recognition and you have something else.
+CASE: Meera Iyer teaches a first-year seminar at a fictional design school in Pune. On one table she places a funhouse photograph of a student, a tube map of a city, a satirical column and an overdriven guitar clip. A student says only the first is "distorted". By the end of the hour the class needs a definition that can settle the argument.
+OBJ: Define distortion with a reference, a transformation and an invariant ;; Separate distortion from error, noise, abstraction and fraud ;; Fill a Distortion Card for a work in any of the four arts
+BODY:
+## The six fields
+This book uses one working instrument, the Distortion Card. It has six fields. **Reference (R)** is the thing departed from: a face, a tuning, a timeline, a metric. **Transformation (T)** is the rule of departure. **Invariant (I)** is what survives, and it is why the audience can still find the reference. **Measure (d)** is how far R and T(R) are apart. **Warrant (W)** is what the audience gains. **Disclosure (C)** is whether the audience knows, or can find out, that a departure has occurred.
+| Card field | Funhouse photo | Tube map | Satirical column | Overdriven guitar |
+| Reference | the face | street distances | public reasoning | clean string tone |
+| Transformation | curved reflection | lengths regularised | one premise pushed to extremes | soft clipping |
+| Invariant | features and their order | connections and order of stops | grammar of policy argument | pitch and rhythm |
+| Measure | local stretch | ratio of map to ground length | distance from accepted premise | total harmonic distortion |
+| Warrant | play | route finding | moral shock | sustain and weight |
+## Four neighbours
+**Error** is an unintended departure that its maker would correct. It can become distortion when someone keeps it and builds a rule around it. **Noise** is added signal with no systematic relation to the reference. **Abstraction** discards so much that no single reference can be recovered. **Fraud** is a departure whose maker needs you to believe there is none. The same transformation can sit in more than one box: a stretched axis is a teaching device in a lecture and a deception in a sales chart. The card field that moves it is disclosure.
+## A formal core
+Let R be a set with a way of comparing its parts, and T a map from R to a new object. The invariant is a property P with P(R) equal to P(T(R)). A transformation that preserves every comparison is an isometry: it moves a thing without distorting it. A transformation that preserves no property of interest destroys. Distortion lives between the two. Mathematics states this exactly (Chapter 7). The arts state it by convention, which is looser but no less real.
+> The claim this book tests: when departure from a reference becomes the subject of a work, and audiences learn conventions for reading it, distortion behaves like a genre. Chapter 2 sets out the case against.
+LAB: One face, three fates: rigid motion, distortion and destruction
+```
+import numpy as np, matplotlib.pyplot as plt
+t=np.linspace(0,2*np.pi,200)
+parts=[np.c_[np.cos(t),1.25*np.sin(t)], np.c_[-.4+.15*np.cos(t),.35+.09*np.sin(t)],
+       np.c_[.4+.15*np.cos(t),.35+.09*np.sin(t)], np.c_[np.linspace(-.45,.45,50),-.55-.2*np.cos(np.linspace(-1.4,1.4,50))+.1],
+       np.c_[[0,-.12,.05],[.25,-.15,-.17]]]
+P=np.vstack(parts)
+def ratios(Q,n=4000):
+    rng=np.random.default_rng(1); i,j=rng.integers(0,len(P),(2,n)); keep=np.linalg.norm(P[i]-P[j],axis=1)>0.05
+    r=np.linalg.norm(Q[i]-Q[j],axis=1)[keep]/np.linalg.norm(P[i]-P[j],axis=1)[keep]
+    return r
+a=np.radians(25); Rm=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]])
+cases={"rotation":lambda Q:Q@Rm.T,
+       "caricature bulge":lambda Q:Q*(1+0.55*np.exp(-((Q-[0,.1])**2).sum(1,keepdims=True)*2)),
+       "scramble":lambda Q:np.random.default_rng(2).permutation(Q)}
+fig,ax=plt.subplots(1,4,figsize=(9,2.8))
+ax[0].set_title("reference")
+off=np.cumsum([0]+[len(p) for p in parts])
+for k,(name,f) in enumerate([("reference",lambda Q:Q)]+list(cases.items())):
+    Q=f(P)
+    for s,e in zip(off[:-1],off[1:]): ax[k].plot(*Q[s:e].T,color="#1F3A5F",lw=1.2)
+    ax[k].set_title(name); ax[k].set_aspect("equal"); ax[k].axis("off")
+    if k:
+        r=ratios(Q); lo,hi=np.percentile(r,[1,99])
+        print(f"{name:18s} stretch from {lo:6.2f} to {hi:6.2f}   spread {hi/lo:7.1f}")
+plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: Rotation has a spread of 1.0, so it is not a distortion. The bulge has a modest spread and the face is still there. The scramble keeps every point and loses the face: a large spread with no invariant.
+STUDIO:
+@ Card a map :: A metro map in your city :: Fill all six fields for it :: Your invariant should be something a traveller uses
+@ Card a proverb :: "A mountain of work" :: Name R, T and I for one everyday exaggeration :: R must be a quantity or event, not the sentence itself
+@ Find the isometry :: Transposing a melody up a tone :: Decide whether it distorts, and under which measure :: Intervals are unchanged; absolute pitches are not
+@ Move a box :: A mistyped line of verse :: Describe what would turn the error into a distortion :: Look for repetition under a rule and a decision to keep it
+@ Disclosure test :: A retouched portrait on a job site :: Argue both a disclosed and an undisclosed reading :: Only the card's sixth field should differ between them
+PITFALLS: Naming the work as the reference when the reference is what the work departs from ;; Calling every difference a distortion without naming an invariant ;; Assuming a faithful original exists: every recording and map has already chosen
+QA: Why is a rotation not a distortion? :: It preserves every pairwise distance, so there is no departure under that measure. ;; What separates abstraction from distortion? :: In abstraction no particular reference can be recovered; in distortion it can.
+=CH|I|Distortion as a genre: the claim and its tests
+LEAD: Calling distortion a genre is a proposal, not a settled fact. This chapter sets the entry conditions and gives the objections their full weight.
+CASE: The curator of a fictional Navi Mumbai arts festival, Farhan Qureshi, wants a programme strand called "Distortion". His board asks whether it is a genre, a technique or a marketing label. He has one week to write admission rules that would let a jury reject a submission and explain why.
+OBJ: Apply five membership tests to a submission ;; State the strongest objections to the genre claim ;; Choose between genre, mode and device for a given work
+BODY:
+## What theory offers
+Genre theory has moved away from fixed boxes. Alastair Fowler's Kinds of Literature (1982) treats genres as families with overlapping resemblances and distinguishes a historical **kind**, such as the sonnet, from a **mode**, such as the comic, which can colour many kinds. David Fishelov later argued that family resemblance works best when genres have prototypical cases at the centre and weaker ones at the edge. Both ideas help here.
+Distortion is already studied as a category in its own right: the essay collection Textual Distortion (2017), edited by Elaine Treharne and Greg Walker, asks whether it must always be a loss. This book goes a step further and asks what would follow if it were treated as a genre across four arts.
+## Five tests
+1. **Recoverable reference.** A competent audience can say what has been departed from.
+2. **Systematic transformation.** The departures follow a rule that could be applied again.
+3. **Declared invariant.** Something is held fixed, and the work depends on it.
+4. **Foregrounding.** The departure is what the work is about, not a by-product.
+5. **Community of reading.** Makers and audiences share conventions for what the departure means.
+A work that passes all five is a **core** member. Passing the first three with weak foregrounding makes it a work that **uses distortion as a device**. Failing the first or third puts it outside.
+## The case against
+**It is too broad.** All representation changes something, so the genre swallows art. The reply rests on test 4: a realist portrait changes much but does not ask you to look at the change. **It is a technique, not a genre.** Rhyme is not a genre. This objection is strong. A fair answer is that distortion is best called a **mode** in Fowler's sense, with genre-like clusters inside each art: grotesque, anamorphosis, noise rock. **Genres cannot cross media.** Comedy and tragedy already do. **Intention is unknowable.** Tests 2 and 3 are read from the work; intention helps but is not required. **The word insults.** "Distorted" has been used against bodies, dialects and musical systems that were merely different from a powerful group's reference. Every card must therefore say whose reference it uses.
+> This book's position: treat distortion as a cross-art mode that forms genres where all five tests are met. Hold the position loosely and let the capstones try to break it.
+LAB: A jury scoresheet that explains its decisions
+```
+works = {
+ "Anamorphic street painting":      [1,1,1,1,1],
+ "Satire pushing one premise":      [1,1,1,1,1],
+ "Fuzz-guitar instrumental":        [1,1,1,1,1],
+ "Realist portrait, flattering":    [1,0,1,0,1],
+ "Random pixel field":              [0,0,0,0,0],
+ "Chart with a cut axis, unlabelled":[1,1,1,0,0],
+}
+tests=["reference","rule","invariant","foregrounded","community"]
+def verdict(s):
+    if not (s[0] and s[2]): return "outside"
+    if all(s): return "core member"
+    if s[1] and not s[3]: return "uses the device"
+    return "edge case: jury discussion"
+for name,s in works.items():
+    failed=[t for t,v in zip(tests,s) if not v]
+    print(f"{name:34s} {verdict(s):24s} fails: {', '.join(failed) or '-'}")
+```
+NOTE: The scores are judgements typed in by a person. The code only applies the rules consistently, which is what a jury owes a rejected artist.
+STUDIO:
+@ Score a favourite :: A film, poem or track you know well :: Score the five tests and write one sentence per score :: A second reader should be able to dispute a specific sentence
+@ Build a prototype set :: Three core members from three arts :: Say what each shares with the other two :: Shared features need not be identical across all three
+@ Argue the objection :: "Distortion is only a technique" :: Write 200 words for the objection without rebuttal :: A holder of the view should accept your wording
+@ Whose reference :: A tuning, accent or body type called distorted :: Rewrite the card with a different reference :: The verdict should visibly change
+@ Edge case :: A translation that bends syntax on purpose :: Place it and defend the placement :: Name the test that decides it
+PITFALLS: Treating the five tests as discovered laws when they are proposed rules ;; Letting a famous name pass a work that fails a test ;; Using "distorted" about people without naming the reference and who chose it
+QA: Which test most often separates a device from a core member? :: Foregrounding. ;; What is the honest status of the genre claim? :: A proposal with entry rules and open objections; mode is the safer term for the cross-art category.

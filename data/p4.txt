@@ -1,0 +1,166 @@
+=CH|IV|Anamorphosis: the picture that waits for a viewpoint
+LEAD: An anamorphic picture is a precise distortion with a precise cure: stand in the right place.
+CASE: A fictional Navi Mumbai housing society wants a pavement painting that reads as a rain-harvesting tank when seen from the gate, and as abstract colour from the flats above. The muralist, Tanvi Kulkarni, needs the geometry before the paint.
+OBJ: Derive an oblique anamorphosis from similar triangles ;; Compare oblique and mirror anamorphosis ;; Plan a floor piece with a marked viewing point
+BODY:
+## A famous diagonal
+Hans Holbein the Younger's The Ambassadors (1533), in the National Gallery, London, carries a long smear across its lower part that resolves into a skull when seen from a sharp angle. One panel holds two reference viewpoints, and each makes the other's subject strange.
+## The method gets written down
+Jean-Francois Niceron's La Perspective curieuse (Paris, 1638) set out geometric constructions for such images. Catoptric anamorphosis uses a cylindrical or conical mirror: the flat painting is unreadable until the mirror stands on it. Andrea Pozzo's ceiling in Sant'Ignazio, Rome, from the late seventeenth century, applies a related discipline at architectural scale, with a marked spot on the floor from which the painted dome convinces.
+## The geometry
+Put the eye at height H above the ground. To make a ground mark appear as a point at height y on an imagined upright picture standing at distance D, extend the sight line to the ground. By similar triangles it lands at distance D times H / (H - y), and its sideways offset scales by the same factor. Points near eye height fly off toward infinity, which is why such paintings are long.
+LAB: Painting the ground for a viewer at the gate
+```
+import numpy as np, matplotlib.pyplot as plt
+H,D=1.6,3.0                       # eye height and distance to the imagined upright picture (m)
+def ground(x,y): s=H/(H-y); return x*s, D*s
+t=np.linspace(0,2*np.pi,300)
+drop=np.c_[.35*np.sin(t)*(1-np.cos(t))/1.6, .55+.4*np.cos(t)]      # an original raindrop outline
+tank=np.array([[-.5,.02],[.5,.02],[.5,.14],[-.5,.14],[-.5,.02]])
+fig,ax=plt.subplots(1,2,figsize=(7,3.6))
+for P in (drop,tank):
+    dense=np.vstack([np.linspace(P[i],P[i+1],20) for i in range(len(P)-1)])
+    gx,gy=ground(*dense.T)
+    ax[0].plot(*dense.T,color="#0E7C7B"); ax[1].plot(gx,gy,color="#1F3A5F")
+ax[0].set_title("what the viewer should see"); ax[1].set_title("what to paint on the ground")
+for a in ax: a.set_aspect("equal")
+plt.tight_layout(); plt.savefig("fig.svg")
+for y in (0,.5,.95,1.3):
+    print(f"apparent height {y:4.2f} m  ->  paint at {ground(0,y)[1]:6.2f} m from the eye's foot")
+```
+NOTE: Print the right-hand shape, lay it on the floor and photograph it from the stated height and distance. The photograph is the verification.
+STUDIO:
+@ Stretch letters :: Your initials :: Paint them on squared paper with the formula :: A photo from the viewpoint reads as upright
+@ Move the eye :: The same drawing :: View it from 20 cm lower :: Describe the failure
+@ Cylinder :: A drinks can wrapped in foil :: Sketch a face so that it reads in the reflection :: Work by trial and record three corrections
+@ Safety :: A pavement site :: List who might stumble or be misled :: Trompe-l'oeil steps need a warning
+@ Two readings :: A wall seen from two doors :: Plan one image for each :: State what each viewer loses
+PITFALLS: Forgetting that a camera lens and an eye at one point agree but a moving crowd does not ;; Painting beyond the available ground ;; Hiding the viewing point so that nobody finds the reference
+QA: What cures an oblique anamorphosis? :: Viewing from the intended eye point. ;; Why do these paintings stretch so far? :: Sight lines near eye height meet the ground very far away.
+=CH|IV|The body bent: elongation, caricature and the grotesque head
+LEAD: Faces are the references we know best, so we detect their distortion fastest and mind it most.
+CASE: A fictional newspaper's illustrator, Gautam Nair, is asked for a caricature of an invented mayor. The legal desk asks where likeness ends and insult begins.
+OBJ: Build a caricature by exaggerating differences from an average ;; Place Mannerist and Expressionist distortion by warrant ;; Set limits for distorting a real body
+BODY:
+## Four warrants
+Parmigianino's Self-Portrait in a Convex Mirror (around 1524) records an optical distortion faithfully: the hand near the glass swells. Mannerist painters, and El Greco after them, elongate figures for grace and spiritual intensity. A popular story put El Greco's long figures down to astigmatism; it fails on logic, since a defect that stretched the figure would also stretch the canvas he compared it with. Franz Xaver Messerschmidt's "character heads" of the 1770s and 1780s push facial muscles to extremes. In nineteenth-century France, Charles Philipon's transformation of a king's head into a pear showed that a caricature can be a political argument, and a legal risk.
+## Caricature as arithmetic
+Take an average face A and a particular face F. The caricature is A + k(F - A) with k above 1. With k between 0 and 1 you flatter toward the average; with k below 0 you build an anti-face. The sitter's differences are the invariant: their directions are kept while their sizes change.
+## Limits
+Exaggerating a person's chosen conduct is a different act from exaggerating features that mark a group. When the reference "average" is drawn from one population, everyone else is born caricatured. Name the reference.
+LAB: Caricature by difference from the average
+```
+import numpy as np, matplotlib.pyplot as plt
+names=["head w","head h","eye gap","eye size","nose len","mouth w","brow tilt"]
+avg=np.array([1.0,1.30,.40,.12,.30,.45,0.0]); sitter=np.array([.92,1.45,.46,.10,.38,.52,.12])
+def face(ax,v,title):
+    w,h,gap,eye,nose,mouth,tilt=v; t=np.linspace(0,2*np.pi,200); L=dict(color="#1F3A5F",lw=1.4)
+    ax.plot(w*.5*np.cos(t),h*.5*np.sin(t),**L)
+    for s in (-1,1):
+        ax.plot(s*gap/2+eye/2*np.cos(t),.15+eye/4*np.sin(t),**L)
+        ax.plot([s*(gap/2-.09),s*(gap/2+.09)],[.27-tilt/2*0.5,.27+tilt*0.5],**L)
+    ax.plot([0,-.06,.02],[.1,.1-nose,.1-nose-.01],**L)
+    x=np.linspace(-mouth/2,mouth/2,40); ax.plot(x,-.38+.25*x**2,**L)
+    ax.set_title(title,fontsize=9); ax.set_aspect("equal"); ax.set_xlim(-.8,.8); ax.set_ylim(-1.05,1.05); ax.axis("off")
+ks=[-1,0,1,2,3]; fig,ax=plt.subplots(1,5,figsize=(9,2.6))
+for a,k in zip(ax,ks):
+    v=avg+k*(sitter-avg); face(a,v,{-1:"anti-face",0:"average",1:"portrait"}.get(k,f"caricature k={k}"))
+    print(f"k={k:2d}  distance from average {np.linalg.norm(v-avg):.3f}")
+plt.tight_layout(); plt.savefig("fig.svg")
+top=sorted(zip(names,(sitter-avg)/avg.clip(.1)),key=lambda p:-abs(p[1]))[:3]
+print("most distinctive:",[n for n,_ in top])
+```
+NOTE: The faces are invented parameter sets. Distance grows in exact proportion to the size of k, and recognisability does not: at some k the reference is lost.
+STUDIO:
+@ Find k :: The lab face :: Raise k until a friend says it is no longer a face :: Record the value and the first failing feature
+@ Object caricature :: Your kettle :: Compare with an average kettle and exaggerate :: Owners pick it out of five
+@ Consent :: A friend's likeness :: Ask before drawing and let them veto :: Record the answer
+@ Elongate :: A seated figure :: Draw at 1.0, 1.2 and 1.5 vertical scale :: State where grace turns to unease for you
+@ Average audit :: Any "average face" source :: Find whose faces built it :: Report if you cannot find out
+PITFALLS: Exaggerating group markers and calling it likeness ;; Diagnosing an artist from the distortions in the work ;; Publishing a distorted real face without disclosure
+QA: What does k greater than 1 do? :: Enlarges the sitter's differences from the average. ;; Why does the astigmatism explanation of El Greco fail? :: The same distortion would affect his view of the canvas and cancel in the comparison.
+=CH|IV|Many views at once: Cubism and Expressionism
+LEAD: Linear perspective is itself a rule with one fixed eye. Modern painting distorted that rule to say what one eye cannot.
+CASE: A fictional hospital art committee wants a mural showing a ward as it is experienced across a night. A single-viewpoint painting looked calm and, the nurses said, wrong. The painter, Leela Fernandes, proposes several viewpoints in one frame.
+OBJ: Project a solid from several viewpoints into one image ;; Separate spatial distortion from colour distortion ;; Describe warrant in terms of experience
+BODY:
+## Breaking the single eye
+Picasso's Les Demoiselles d'Avignon (1907) and the work Braque and Picasso developed after it fracture figures and objects into facets seen from different positions. The reference is the single-point view codified in the Renaissance; the invariant is a set of identifiable parts and their contacts.
+## Distorting feeling
+German Expressionists, including the Die Bruecke group formed in Dresden in 1905, bent colour, line and proportion toward felt intensity. Here the reference is not optical truth. It is composure. A green face distorts local colour while keeping drawing; a tilted street distorts drawing while keeping colour. Treat them as separate transformations and you can mix them deliberately.
+## Two measures
+For viewpoint: the angle between the cameras you combine. For colour: the distance between painted hue and local hue. Neither measures quality. Both let a studio group say what changed between two drafts.
+LAB: A cube seen twice in one frame
+```
+import numpy as np, matplotlib.pyplot as plt
+V=np.array([[x,y,z] for x in(-1,1) for y in(-1,1) for z in(-1,1)],float)
+E=[(i,j) for i in range(8) for j in range(i+1,8) if np.abs(V[i]-V[j]).sum()==2]
+def view(yaw,pitch):
+    a,b=np.radians([yaw,pitch])
+    Ry=np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]])
+    Rx=np.array([[1,0,0],[0,np.cos(b),-np.sin(b)],[0,np.sin(b),np.cos(b)]])
+    Q=V@Ry.T@Rx.T; return Q[:,:2]*(5/(5-Q[:,2:3]))
+A=view(20,20); B=view(65,-30)
+def blend(A,B):                      # left side obeys one eye, right side the other
+    w=1/(1+np.exp(-6*V[:,0:1])); return (1-w)*A+w*B
+fig,ax=plt.subplots(1,3,figsize=(8,2.8))
+for a,P,t,c in zip(ax,(A,B,blend(A,B)),("eye one","eye two","both at once"),("#1F3A5F","#1F3A5F","#0E7C7B")):
+    for i,j in E: a.plot(*P[[i,j]].T,color=c,lw=1.5)
+    a.set_title(t); a.set_aspect("equal"); a.axis("off")
+plt.tight_layout(); plt.savefig("fig.svg")
+print("edges kept in blend:",len(E),"of 12")
+print(f"mean vertex shift from eye one: {np.linalg.norm(blend(A,B)-A,axis=1).mean():.2f}")
+```
+NOTE: Connectivity survives while no single camera could produce the picture. That is the cube's card: the invariant is topological.
+STUDIO:
+@ Two chairs :: One chair from two seats :: Draw one object using the better half of each :: Every join must be explicable
+@ Hue swap :: A familiar fruit bowl :: Change colour and keep drawing :: Viewers still name every object
+@ Line swap :: The same bowl :: Change drawing and keep colour :: Compare which swap disturbs more
+@ Night ward :: A room you know at two hours :: Put both hours in one frame :: Mark the invariant
+@ Angle dial :: The lab :: Move eye two from 25 to 150 degrees of yaw :: Note where the cube stops reading
+PITFALLS: Fragmenting without a retained part the viewer can hold ;; Borrowing a historical style as decoration without a warrant ;; Reading every distortion as a report of the artist's mind
+QA: What is the invariant in the blended cube? :: Which vertices are joined to which. ;; How do viewpoint and colour distortion differ? :: One changes spatial construction, the other hue relative to the local colour.
+=CH|IV|Glitch: distortion in the machine
+LEAD: Digital files have their own grain. Disturb the bytes or the rows and the medium shows its hand.
+CASE: A fictional college fest wants posters that look broken but carry a readable date and venue. Student designer Zoya Merchant's first attempt is so corrupted that nobody turns up at the rehearsal.
+OBJ: Apply controlled row shifts, channel offsets and quantisation ;; Separate chosen glitch from accidental damage ;; Test legibility as an invariant
+BODY:
+## A lineage
+Nam June Paik's experiments with magnets on television sets in the 1960s made the broadcast image bend. Later artists treated compression errors, corrupted files and buffer faults as material, and Rosa Menkman's Glitch Studies Manifesto helped to name the practice.
+## Three transformations
+**Row shift** displaces horizontal bands, imitating lost synchronisation. **Channel offset** separates red, green and blue. **Quantisation** reduces the number of levels. Each has a parameter, so each can be repeated, which satisfies test 2. A random seed written on the work makes the damage reproducible.
+## Legibility budget
+A poster has a job. Decide what must survive, then measure it. A crude measure is the correlation between the original and glitched image in the region that carries information; a better one is asking five people to read the date.
+LAB: A reproducible glitch with a legibility check
+```
+import numpy as np, matplotlib.pyplot as plt
+img=np.zeros((120,220,3))
+img[...,:]=[.12,.23,.37]
+def block(r,c,h,w,col): img[r:r+h,c:c+w]=col
+for k in range(6): block(20,20+k*32,45,20,[.95,.95,.95]); block(32,26+k*32,20,8,[.12,.23,.37])
+block(85,20,14,180,[.9,.64,.09])
+def glitch(a,strength,seed=7):
+    rng=np.random.default_rng(seed); b=a.copy()
+    for _ in range(14):
+        r=rng.integers(0,110); h=rng.integers(2,10)
+        b[r:r+h]=np.roll(b[r:r+h],int(rng.integers(-strength,strength+1)),axis=1)
+    b[...,0]=np.roll(b[...,0],strength//4,axis=1); b[...,2]=np.roll(b[...,2],-strength//4,axis=1)
+    return np.round(b*3)/3
+def legibility(a,b): return np.corrcoef(a[15:105].ravel(),b[15:105].ravel())[0,1]
+fig,ax=plt.subplots(1,4,figsize=(9,1.7)); ax[0].imshow(img); ax[0].set_title("reference",fontsize=9)
+for a,s in zip(ax[1:],(4,16,60)):
+    g=glitch(img,s); a.imshow(g.clip(0,1)); a.set_title(f"strength {s}",fontsize=9)
+    print(f"strength {s:2d}: legibility {legibility(img,g):.2f}")
+for a in ax: a.axis("off")
+plt.tight_layout(); plt.savefig("fig.svg")
+print("same seed, same damage:", np.array_equal(glitch(img,16),glitch(img,16)))
+```
+NOTE: Correlation falls as strength rises. It is a proxy; the human reading test decides.
+STUDIO:
+@ One knob :: The lab :: Find the strength where correlation drops below one half :: Compare with a human reader
+@ Seeded edition :: Ten posters :: Print a different seed on each :: Any one can be regenerated
+@ Accident :: A truly corrupted photo of yours :: Say what rule would reproduce its look :: Write the rule
+@ Date survives :: A glitched poster :: Protect the information region :: Five of five readers get the date
+@ Access :: A flickering version :: Remove or slow any flashing :: Flashing content can trigger seizures
+PITFALLS: Glitch that destroys the poster's job ;; Irreproducible damage in a commissioned series ;; Rapid flashing in moving versions
+QA: Why write the seed on the work? :: It makes the transformation repeatable. ;; What turns an accident into a chosen distortion? :: Selecting it, keeping it and giving it a rule or a frame.

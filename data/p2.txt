@@ -1,0 +1,158 @@
+=CH|II|Hyperbole, grotesque and satire
+LEAD: Literature's oldest distortions change size. A trait is enlarged until the reader cannot look past it.
+CASE: Nandini Rao edits a fictional student magazine in Mumbai. A writer submits a column in which a college, to save money, proposes renting out examination marks by the hour. Two editors laugh, one fears readers will think it real. Nandini must decide what makes the exaggeration readable as satire.
+OBJ: Grade hyperbole by how far it leaves the possible ;; Distinguish the comic grotesque from the fearful grotesque ;; Build a satire from one altered premise and a straight face
+BODY:
+## Degrees of exaggeration
+Arabic, Persian and Urdu rhetoric studies exaggeration under mubalagha and grades it by plausibility: roughly, what could happen and often does not (tabligh), what is conceivable but does not happen in practice (ighraq), and what is impossible both ways (ghuluw). The scale is a ready measure d for the card. In Sanskrit poetics, Kuntaka's Vakroktijivita (around the tenth century) went further and placed **vakrokti**, crooked or oblique expression, at the life of poetry itself. For Kuntaka the bend is not decoration added to plain speech; it is what makes the speech poetic.
+## The grotesque
+The word comes from the painted ornaments found in buried Roman rooms, the grotte, rediscovered in the late fifteenth century, where plants, animals and people ran into one another. Wolfgang Kayser (1957) read the grotesque as the familiar world turned alien and threatening. Mikhail Bakhtin, in his study of Rabelais published in 1965, read the grotesque body as festive, open and renewing. They disagree about warrant while largely agreeing about the transformation: boundaries that should hold do not.
+## Satire with a straight face
+Jonathan Swift's A Modest Proposal (1729) is the standard case. The prose keeps the invariant of a sober policy paper: figures, savings, anticipated objections. One premise is monstrous. The distance between calm form and unacceptable content produces the reading. Gulliver's Travels (1726) distorts scale instead, then holds proportion strictly, so that small people's politics look small.
+## A method
+Write the reference argument honestly. Choose one premise. Push it. Keep everything else more careful than usual. Plant at least two signals that a competent reader cannot miss, because disclosure in satire is carried by craft and not by a label alone.
+LAB: Measuring the swell: intensifiers and impossible quantities
+```
+import re, matplotlib.pyplot as plt
+texts={
+ "report":"Attendance fell by 12 students in March. The lab opened late on two days. Fees were unchanged.",
+ "complaint":"Attendance utterly collapsed. The lab was always late, completely useless, and fees stayed shockingly high.",
+ "tall tale":"A million students vanished overnight. The lab opened a thousand years late and the fees swallowed the moon."}
+lex={"intensifier":r"\b(utterly|completely|always|never|shockingly|totally|absolutely)\b",
+     "huge number":r"\b(thousand|million|billion|forever)\b",
+     "impossible act":r"\b(vanished|swallowed|exploded|melted)\b"}
+scores={}
+for name,t in texts.items():
+    w=len(t.split()); s=[100*len(re.findall(p,t.lower()))/w for p in lex.values()]; scores[name]=s
+    print(f"{name:10s}", "  ".join(f"{k}: {v:4.1f}" for k,v in zip(lex,s)))
+fig,ax=plt.subplots(figsize=(7,3)); bottom=[0]*3
+for i,(k,c) in enumerate(zip(lex,["#1F3A5F","#0E7C7B","#E8A317"])):
+    v=[s[i] for s in scores.values()]; ax.bar(list(scores),v,bottom=bottom,label=k,color=c); bottom=[a+b for a,b in zip(bottom,v)]
+ax.set_ylabel("hits per 100 words"); ax.legend(frameon=False); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: A word list finds surface markers only. Swift's calm monstrosity would score near zero, which is the lesson: the strongest distortions may leave the vocabulary untouched.
+STUDIO:
+@ Three grades :: A late train :: Write one sentence at each of the three grades of mubalagha :: A reader should sort them correctly without labels
+@ Straight face :: A school rule you dislike :: Draft 150 words of satire with one altered premise and no intensifiers :: Readers should name the premise
+@ Grotesque twice :: A crowded festival :: Write it once as festive and once as threatening, using the same bodily images :: Only warrant should change
+@ Scale lock :: A visitor twelve times your size :: Describe a meal and keep every measurement consistent :: Check each number against the factor
+@ Oblique turn :: "It is raining" :: Write four bent versions that still tell the reader it is raining :: The invariant must survive in all four
+PITFALLS: Piling up intensifiers until nothing is large ;; Satire that punches at people with less power than the writer ;; Relying on a disclaimer where the craft gives no signal
+QA: What does satire usually keep invariant? :: The form and logic of the discourse it imitates. ;; Where do Kayser and Bakhtin differ? :: On what the grotesque does to its audience: alienating threat against festive renewal.
+=CH|II|Bending time and trusting narrators
+LEAD: A story has events and an order of telling. Distort the second and the first changes its meaning without changing at all.
+CASE: A fictional Pune theatre group is adapting a family dispute. The actor-narrator insists he left the house before the quarrel; two later scenes make that impossible. The director, Kabir Sen, has to decide whether this is a script error or the point of the play.
+OBJ: Chart story order against telling order ;; Name analepsis, prolepsis, ellipsis, stretch and summary ;; Plant fair evidence of an unreliable narrator
+BODY:
+## Order, duration, frequency
+Gerard Genette's Narrative Discourse (French original 1972) gives the working vocabulary. **Order**: a flashback is analepsis, a flash-forward prolepsis. **Duration**: a page may cover a second (stretch) or a century (summary), or time may be skipped (ellipsis). **Frequency**: what happened once may be told many times. Each is a measurable departure from a reference in which telling keeps pace with events.
+Laurence Sterne's Tristram Shandy (1759 to 1767) pushes duration and order so hard that the hero, narrating his own life, is not born until well into the book. The distortion is the comedy.
+## The unreliable narrator
+Wayne Booth named the unreliable narrator in The Rhetoric of Fiction (1961): one whose account departs from the norms of the work. The reference is then reconstructed by the reader from slips, contradictions and other witnesses. Poe's "The Tell-Tale Heart" (1843) insists on sanity in a voice that undoes the claim. Ford Madox Ford's The Good Soldier (1915) lets the order of disclosure revise what the reader believed fifty pages earlier.
+## Fair play
+Unreliability passes test 1 only when the truth can be at least partly recovered. Plant evidence that is visible on first reading and decisive on second. A twist with no trace is not distortion of the story; it is a change of story.
+| Move | Reference | Invariant | Reader's task |
+| Analepsis | chronological telling | the events | reassemble order |
+| Stretch | equal pace | sequence | ask why this moment |
+| Repetition | told once | the event | compare versions |
+| Unreliability | honest report | checkable details | weigh witnesses |
+LAB: The order plot: story time against page time
+```
+import matplotlib.pyplot as plt
+# (page position, story time in years) for a short invented family story
+scenes=[("funeral",10),("childhood",1),("quarrel",8),("future house",14),("school",3),("quarrel again",8),("departure",9),("funeral ends",10)]
+page=list(range(1,len(scenes)+1)); story=[s[1] for s in scenes]
+def inversions(x): return sum(a>b for i,a in enumerate(x) for b in x[i+1:])
+n=len(story); pairs=n*(n-1)//2
+print(f"inverted pairs: {inversions(story)} of {pairs}  (order distortion {inversions(story)/pairs:.2f})")
+for i in range(1,n):
+    d=story[i]-story[i-1]
+    print(f"{scenes[i-1][0]:>13s} -> {scenes[i][0]:14s} {'prolepsis' if d>2 else 'analepsis' if d<0 else 'step or repeat'}")
+plt.figure(figsize=(7,3.4)); plt.plot(page,story,"o-",color="#0E7C7B"); plt.plot(page,sorted(story),"--",color="#999",label="chronological telling")
+for p,(nm,t) in zip(page,scenes): plt.annotate(nm,(p,t),fontsize=8,xytext=(3,4),textcoords="offset points")
+plt.xlabel("order of telling"); plt.ylabel("story time (years)"); plt.legend(frameon=False); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The inversion count is the Kendall distance from chronological order. It measures how shuffled the telling is and says nothing about whether the shuffle is any good.
+STUDIO:
+@ Reorder :: Your morning :: Tell it in five sentences starting from the last event :: The reader can rebuild the true order
+@ Stretch :: A dropped cup :: Give one second two hundred words :: Sequence of events stays physically possible
+@ Twice told :: One quarrel :: Narrate it twice with three differences :: One difference should be checkable against an object in the scene
+@ Planted slip :: A narrator who denies jealousy :: Plant two clues without naming the feeling :: A second reader finds both
+@ Ellipsis :: A year of illness or study :: Skip it in a single line :: The next paragraph must show that the year happened
+PITFALLS: A twist that no earlier detail supports ;; Time shifts the reader cannot date ;; Treating a narrator's opinions as unreliability when only the author disagrees
+QA: What is analepsis? :: A flashback: telling an earlier event after a later one. ;; How does a reader recover the reference from an unreliable narrator? :: From contradictions, checkable details, other voices and the norms the work sets up.
+=CH|II|Language under pressure: nonsense and constraint
+LEAD: Break the words and keep the grammar, or keep the words and forbid a letter. Either way the rule shows what the language was doing all along.
+CASE: A fictional publisher in Pune, Little Banyan Books, commissions a bilingual nonsense reader. The illustrator wants pure gibberish. The editor, Shalini Das, argues that children laugh only when the nonsense behaves like a sentence.
+OBJ: Separate nonsense from gibberish ;; Write under a lipogram and an N+7 constraint ;; State what a constraint forces into view
+BODY:
+## Nonsense keeps rules
+Edward Lear's A Book of Nonsense (1846), Lewis Carroll's invented words in Through the Looking-Glass (1871) and Sukumar Ray's Bengali Abol Tabol (1923) share a discipline. Sound patterns, syntax and metre stay firm while reference slips. The invariant is grammatical shape: you can tell which invented word is doing the verb's work.
+## Constraint as transformation
+The Oulipo, founded in 1960 by Raymond Queneau and Francois Le Lionnais, made constraint a research programme. A **lipogram** forbids a letter. Ernest Vincent Wright's Gadsby (1939) avoids the letter e; so does Georges Perec's La Disparition (1969), which Gilbert Adair put into English as A Void (1994) under the same rule. Perec's plot is about a disappearance, so the constraint is foregrounded and the card's warrant is plain. **N+7**, associated with Jean Lescure, replaces each noun with the seventh noun after it in a dictionary. Queneau's Exercises in Style (1947) tells one slight incident in ninety-nine ways: ninety-nine transformations of a single reference.
+## What the pressure shows
+A forbidden letter removes common words and exposes habits. A substitution rule shows how far syntax alone can carry the feeling of sense. Both are experiments, and like experiments they can fail informatively.
+LAB: A constraint checker with N+7
+```
+import re
+def lipogram(text,banned):
+    bad=[w for w in re.findall(r"[A-Za-z']+",text) if set(banned)&set(w.lower())]
+    return bad
+draft="A lazy dog sat on a dusty road and saw no one at all, until noon"
+print("banned 'e':", lipogram(draft,"e") or "clean")
+print("banned 'o':", lipogram(draft,"o"))
+nouns=sorted("apple bell boat book bridge cat chair cloud coin door drum fish garden hat kite lamp letter moon night owl paper river road shoe song stone table tree umbrella window".split())
+def n_plus(text,n=7):
+    def swap(m):
+        w=m.group(); lw=w.lower()
+        return nouns[(nouns.index(lw)+n)%len(nouns)] if lw in nouns else w
+    return re.sub(r"[A-Za-z]+",swap,text)
+s="The cat sat by the window and read a letter to the moon."
+print(s); print(n_plus(s))
+print("reversible:", n_plus(n_plus(s),-7).lower()==s.lower())
+```
+NOTE: The checker is exact for letters. The N+7 here uses a thirty-word list and ignores plurals, so treat it as a model of the rule, not an edition of it.
+STUDIO:
+@ No e :: Describe your room :: Fifty words without the letter e :: Paste into the checker in this chapter and get zero hits
+@ Nonsense verb :: Invent a verb :: Use it in three tenses so its action can be guessed :: A reader's guesses should cluster
+@ N+7 :: A line from your own notice board :: Apply the rule by hand with any dictionary :: Record the dictionary used, because it is part of T
+@ Ninety-nine minus ninety-five :: A queue at a canteen :: Tell it as a police note, a lullaby, a theorem and a text message :: Events identical in all four
+@ Own constraint :: Words of one syllable :: Write the rule so a stranger could check it :: No judgement call should be needed
+PITFALLS: Random syllables with no grammar to hold them ;; A constraint nobody can detect or check, with nothing gained from it ;; Translating nonsense word for word and losing the rule
+QA: What invariant makes nonsense readable? :: Grammatical and sound patterns. ;; Why does a lipogram pass the foregrounding test in Perec? :: The absence is tied to the subject of the book.
+=CH|II|Making the familiar strange
+LEAD: Habit lets us stop seeing. One family of distortions exists to restore sight: defamiliarisation, magical realism and the dystopia.
+CASE: A fictional civic museum wants an audio walk about water. A straight script loses listeners at the second stop. The writer, Rehana Sheikh, rewrites a household tap as if narrated by someone who has never seen water arrive indoors.
+OBJ: Defamiliarise an everyday object ;; Compare magical realism and dystopia as opposite transformations ;; Keep the invented rule consistent
+BODY:
+## Ostranenie
+Viktor Shklovsky's essay "Art as Device" (1917) argued that art works against automatic perception by making things strange and perception longer and harder. The reference is the habitual name; the transformation withholds it and describes. Bertolt Brecht's estrangement effect in theatre has a related aim with a political edge: keep the audience judging.
+## Two opposite moves
+In **magical realism** an impossible event enters and the narrative voice does not raise an eyebrow. Gabriel Garcia Marquez's One Hundred Years of Solitude (1967) and Salman Rushdie's Midnight's Children (1981) are prominent cases. The world's laws bend; the tone is invariant. In **dystopia** the laws of nature hold and one social tendency is magnified, as with surveillance and language control in George Orwell's Nineteen Eighty-Four (1949). Gogol's "The Nose" (1836) and Kafka's The Metamorphosis (1915) take a third route: one impossibility, followed with bureaucratic or domestic exactness.
+| Form | What is altered | What is held fixed |
+| Defamiliarisation | the name and habit | the object |
+| Magical realism | a law of nature | tone and social detail |
+| Dystopia | one social quantity | physics and psychology |
+| Single-impossibility fable | one fact | every consequence |
+## Consistency budget
+An invented rule spends the reader's trust. Count your impossibilities and list their consequences. A rule that stops applying when inconvenient fails test 2.
+LAB: A consequence ledger for one impossible rule
+```
+rule="Every spoken lie becomes a visible grey stone."
+ledger=[("courts","witnesses speak over sieves"),("shops","price claims are made only in writing"),
+        ("children","pockets are checked at dinner"),("politics","speeches end beside a wheelbarrow"),
+        ("poetry",None),("medicine",None)]
+done=[l for l in ledger if l[1]]
+print(rule)
+for domain,c in ledger: print(f"  {domain:9s} {c or '** not yet worked out **'}")
+print(f"coverage: {len(done)}/{len(ledger)}")
+```
+NOTE: The gaps are the interesting part. Is a metaphor a lie? The rule forces the writer to decide, and the decision shapes the book.
+STUDIO:
+@ Unnamed object :: A pressure cooker :: Describe it for 120 words without its name or the word steam :: A reader guesses late, not never
+@ Flat wonder :: A neighbour who casts two shadows :: Report it in the tone of a society newsletter :: No sentence may express surprise
+@ One quantity :: Queueing :: Build a dystopia by multiplying one social habit :: Physics unchanged
+@ Ledger :: Your own impossible rule :: List six domains and one consequence each :: No two consequences contradict
+@ Reverse :: A magical event from any tale :: Rewrite it as defamiliarised reality :: Every event must now be possible
+PITFALLS: Strangeness that never lets the reader arrive ;; Magic that solves whatever problem the plot has ;; Dystopia that distorts so much the warning no longer points at anything
+QA: What does Shklovsky's device lengthen? :: The act of perception. ;; What is held fixed in magical realism? :: The matter-of-fact tone and the density of ordinary detail.

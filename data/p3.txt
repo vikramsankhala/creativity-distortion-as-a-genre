@@ -1,0 +1,180 @@
+=CH|III|Measuring distortion: metrics and embeddings
+LEAD: Mathematics gives distortion a number. Take the largest stretch, divide by the smallest, and ask how close to one you can get.
+CASE: A fictional logistics firm wants to draw its twelve depots on a flat screen so that screen distance tracks driving time. The analyst, Devika Menon, cannot make it exact. Her manager asks whether that is her failure or a fact.
+OBJ: Compute the distortion of a map between finite metric spaces ;; Show that a four-point cycle cannot be drawn exactly in any Euclidean space ;; Fit a low-distortion layout and report the residue
+BODY:
+## Definition
+Let f send a metric space (X, d) into (Y, e). The **expansion** is the largest value of e(f(x), f(y)) / d(x, y) over distinct pairs and the **contraction** is the largest value of the reciprocal. The **distortion** is their product. It is 1 exactly when f is an isometry up to a change of scale. It cannot be smaller.
+$$\operatorname{dist}(f)=\max_{x\ne y}\frac{e(f x,f y)}{d(x,y)}\cdot\max_{x\ne y}\frac{d(x,y)}{e(f x,f y)}$$
+## Some distortion is forced
+Take four points on a square cycle, neighbours at distance 1 and opposite corners at distance 2. Call the corners a, b, c, d in order. In Euclidean space, a to b to c adds up to the distance from a to c, so b must be the midpoint of a and c. So must d. They would coincide, yet they are 2 apart. The best any Euclidean embedding can do has distortion equal to the square root of 2, reached by the ordinary square.
+## How bad can it get
+Bourgain proved in 1985 that every metric space on n points embeds in Hilbert space with distortion O(log n), and that this order is nearly unavoidable for some graphs. Johnson and Lindenstrauss (1984) showed that points already in Euclidean space can be moved to about log n over epsilon squared dimensions with distortion near 1 + epsilon. One theorem bounds what must be lost; the other shows how little need be.
+## The card in this setting
+R is the metric, T is f, d is dist(f). The invariant is whatever bound the theorem guarantees. Warrant is usually compression or visibility. Disclosure is the printed distortion figure.
+LAB: Drawing a square cycle and a depot table
+```
+import numpy as np, matplotlib.pyplot as plt
+from scipy.optimize import minimize
+def distortion(D,X):
+    n=len(D); i,j=np.triu_indices(n,1); r=np.linalg.norm(X[i]-X[j],axis=1)/D[i,j]
+    return r.max()/r.min()
+def fit(D,dim=2,tries=25):
+    n=len(D); i,j=np.triu_indices(n,1); rng=np.random.default_rng(0); best=None
+    def soft(v):
+        r=np.log(np.linalg.norm(v.reshape(n,dim)[i]-v.reshape(n,dim)[j],axis=1)/D[i,j]+1e-12)
+        k=30; return (np.log(np.exp(k*(r-r.max())).sum())/k+r.max())+(np.log(np.exp(-k*(r-r.min())).sum())/k-r.min())
+    for _ in range(tries):
+        s=minimize(soft,rng.normal(size=n*dim),method="BFGS",options={"maxiter":300})
+        X=s.x.reshape(n,dim); d=distortion(D,X)
+        if best is None or d<best[0]: best=(d,X)
+    return best
+C4=np.array([[0,1,2,1],[1,0,1,2],[2,1,0,1],[1,2,1,0]],float)
+for dim in (2,3): print(f"4-cycle in {dim}D: distortion {fit(C4,dim)[0]:.4f}   (sqrt 2 = {2**.5:.4f})")
+def cycle(n): return np.array([[min(abs(a-b),n-abs(a-b)) for b in range(n)] for a in range(n)],float)
+star=np.array([[0,1,1,1],[1,0,2,2],[1,2,0,2],[1,2,2,0]],float)
+d,X=fit(star); print(f"3-ray star in 2D: distortion {d:.4f}")
+d8,X8=fit(cycle(8),2,10); print(f"8-cycle in 2D: distortion {d8:.4f}")
+fig,ax=plt.subplots(1,2,figsize=(6.4,3))
+for a,Y,t in [(ax[0],X,"star graph"),(ax[1],X8,"8-cycle")]:
+    n=len(Y); E=[(0,k) for k in (1,2,3)] if t=="star graph" else [(k,(k+1)%n) for k in range(n)]
+    for i,j in E: a.plot(*Y[[i,j]].T,color="#1F3A5F",lw=1)
+    a.scatter(*Y.T,color="#0E7C7B",zorder=3); a.set_title(t); a.set_aspect("equal"); a.axis("off")
+    for k,p in enumerate(Y): a.annotate(str(k),p,fontsize=8,xytext=(4,4),textcoords="offset points")
+plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The optimiser searches; it does not prove. For the 4-cycle it lands on the square root of 2, which the argument above shows is a true lower bound.
+STUDIO:
+@ By hand :: Three cities and their road times :: Place them on a line and compute expansion, contraction and distortion :: Distortion is at least 1
+@ Scale invariance :: Any of your layouts :: Double every coordinate and recompute :: The distortion is unchanged
+@ Triangle check :: A table of travel times :: Test whether it obeys the triangle inequality :: If not, it is not a metric and R must be repaired
+@ Higher dimension :: The star graph :: Run fit with dim=3 :: Report whether the figure improves and by how much
+@ Artistic reading :: A tube map you use :: Estimate the largest and smallest length ratio on one line :: State what rider need justifies them
+PITFALLS: Reporting average error and calling it distortion, which is a worst-case ratio ;; Feeding one-way travel times into a symmetric metric ;; Trusting a single optimiser run
+QA: When is distortion exactly 1? :: When the map is an isometry up to scaling. ;; What does Johnson and Lindenstrauss guarantee? :: A low-dimensional image of Euclidean points with distances kept within a factor near 1 + epsilon.
+=CH|III|Maps of a curved world
+LEAD: No flat map of a sphere keeps all distances. A cartographer can only choose what to spoil.
+CASE: A fictional schools atlas must show one world map in its front matter. Teacher Anil Bhosale complains that the old one makes Greenland look as large as Africa. The editor needs a choice she can defend in print.
+OBJ: Explain why a sphere cannot be flattened isometrically ;; Compare area and angle distortion across projections ;; Write a map caption that discloses the trade
+BODY:
+## A theorem behind every atlas
+Gauss's Theorema Egregium (1827) says that Gaussian curvature is fixed by measurements made within a surface. A sphere has positive curvature and a plane has none, so no piece of a sphere maps to the plane with all distances preserved.
+## Choosing the loss
+A **conformal** projection keeps local angles. Mercator's map of 1569 is the famous one, built for plotting courses of constant bearing; it pays in area, enormously near the poles. An **equal-area** projection keeps sizes and pays in shape. The **plate carree** simply plots longitude and latitude as x and y and keeps neither.
+## Tissot's circles
+Nicolas Auguste Tissot's indicatrix draws what an infinitely small circle on the globe becomes on the map. A circle that stays circular shows conformality; constant area shows equal area. It is a Distortion Card printed on the map itself.
+| Latitude | Mercator linear scale | Mercator area scale |
+| 0 degrees | 1.00 | 1.00 |
+| 60 degrees | 2.00 | 4.00 |
+| 80 degrees | 5.76 | 33.16 |
+LAB: Computing Tissot ellipses for three projections
+```
+import numpy as np, matplotlib.pyplot as plt
+from matplotlib.patches import Ellipse
+def proj(name,lat):
+    "return (east scale h, north scale k, y coordinate)"
+    c=np.cos(lat)
+    if name=="plate carree": return 1/c,1,lat
+    if name=="Mercator": return 1/c,1/c,np.log(np.tan(np.pi/4+lat/2))
+    return 1/c,c,np.sin(lat)          # cylindrical equal-area
+names=["plate carree","Mercator","equal-area"]
+fig,ax=plt.subplots(1,3,figsize=(9,3.2))
+for a,n in zip(ax,names):
+    for la in (-70,-45,-20,0,20,45,70):
+        for lo in range(-150,180,60):
+            h,k,y=proj(n,np.radians(la))
+            a.add_patch(Ellipse((np.radians(lo),y),.22*h,.22*k,color="#0E7C7B",alpha=.6))
+    a.set_xlim(-3.6,3.6); a.autoscale_view(scalex=False); a.set_aspect("equal"); a.set_title(n); a.set_xticks([]); a.set_yticks([])
+    h,k,_=proj(n,np.radians(70)); print(f"{n:13s} at 70N: area factor {h*k:6.2f}   shape ratio {max(h,k)/min(h,k):5.2f}")
+plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: At 70 degrees Mercator keeps shape ratio 1 and multiplies area by about 8.5; the equal-area map keeps area 1 and stretches shape by the same factor.
+STUDIO:
+@ Orange peel :: A peeled orange :: Try to press one large piece flat :: Record where it tears
+@ Caption :: Any world map :: Write one sentence naming what it keeps and what it spoils :: A reader could predict which region looks wrong
+@ Purpose fit :: A sailor, an election analyst and a flight planner :: Choose a property each needs :: Justify from the task, not familiarity
+@ Own projection :: x = longitude, y = latitude cubed :: Add it to the lab and read its ellipses :: State one thing it keeps or admit none
+@ Centre :: A map centred on India :: Say what moving the centre changes :: Distinguish distortion from framing
+PITFALLS: Saying one projection is the true one ;; Comparing country sizes on a conformal world map ;; Omitting the projection name from a published map
+QA: Why can no flat map keep all distances on a sphere? :: The sphere's Gaussian curvature differs from the plane's, and curvature is intrinsic. ;; What does a conformal map keep? :: Local angles, and so small shapes.
+=CH|III|Warping space: transformations, topology and other geometries
+LEAD: Mathematicians classify distortions by what survives them. Each choice of survivor gives a different geometry.
+CASE: A fictional type foundry wants a logo letter bent around a cylinder, a sphere and a vortex. The designer, Ishaan Pillai, asks which bends keep the corners of the letter square.
+OBJ: Rank transformation families by their invariants ;; Apply conformal and non-conformal maps to a grid ;; Describe hyperbolic distance in a disc
+BODY:
+## A ladder of invariants
+Felix Klein's Erlangen programme (1872) proposed studying a geometry through the properties its transformations leave unchanged. **Isometries** keep length. **Similarities** keep angle and ratio. **Affine** maps keep parallels. **Projective** maps keep straight lines. **Conformal** maps keep local angle. **Homeomorphisms** keep only connectedness, holes and their relatives: topology. Climbing down the ladder, more distortion is allowed and less survives.
+## Complex functions as distortion engines
+A holomorphic function with non-zero derivative is conformal: z squared, the exponential and Mobius maps bend grids while keeping right angles. D'Arcy Thompson's On Growth and Form (1917) used deformed grids to relate the shapes of different animals, a mathematical idea that reads like a lesson in caricature.
+## A world where rulers shrink
+In the Poincare disc model of hyperbolic geometry, equal hyperbolic steps look smaller near the rim. The picture distorts distance and keeps angle. M. C. Escher's Circle Limit prints drew on this model.
+LAB: One grid, four transformations
+```
+import numpy as np, matplotlib.pyplot as plt
+u=np.linspace(-1,1,13); s=np.linspace(-1,1,200)
+lines=[x+1j*s for x in u]+[s+1j*x for x in u]
+maps={"affine shear":lambda z:z.real+.6*z.imag+1j*z.imag,
+      "z squared":lambda z:(z+1.5+1.5j)**2/3,
+      "Mobius":lambda z:(z-.4)/(1-.4*z+.001j)/1.0,
+      "swirl":lambda z:z*np.exp(4j*np.maximum(0,1-abs(z))**2)}
+def angle(f,z,h=1e-6):
+    a=f(z+h)-f(z); b=f(z+1j*h)-f(z); return np.degrees(abs(np.angle(b/a)))
+fig,ax=plt.subplots(1,4,figsize=(9,2.6))
+for a,(n,f) in zip(ax,maps.items()):
+    for l in lines: w=f(l); a.plot(w.real,w.imag,color="#1F3A5F",lw=.6)
+    a.set_title(n); a.set_aspect("equal"); a.axis("off")
+    print(f"{n:13s} right angle at 0.3+0.2i becomes {angle(f,0.3+0.2j):6.1f} degrees")
+plt.tight_layout(); plt.savefig("fig.svg")
+def hyp(r): return np.log((1+r)/(1-r))
+for r in (0.5,0.9,0.99,0.999): print(f"Poincare disc: radius {r} is hyperbolic distance {hyp(r):.2f} from the centre")
+```
+NOTE: The two holomorphic maps return 90 degrees. The shear and swirl do not.
+STUDIO:
+@ Ladder :: A photograph of a window :: Name the lowest rung that explains how its rectangle appears :: Parallels or straightness decide it
+@ Your map :: f(z) = z + 0.2/z :: Add it to the lab :: Find where right angles fail and why
+@ Rubber sheet :: The letters A, B and C in a plain font :: Sort letters by number of holes :: No bending may change the class
+@ Thompson grid :: Two leaf shapes :: Draw a grid on one and deform it to the other :: State which points you pinned
+@ Rim walk :: The disc model :: Mark points one hyperbolic unit apart along a radius :: Spacing must shrink toward the rim
+PITFALLS: Calling any smooth map conformal ;; Forgetting points where the derivative vanishes ;; Reading apparent size in a model as true size in that geometry
+QA: What do projective maps keep that conformal maps need not? :: Straightness of lines. ;; Where does z squared fail to be conformal? :: At zero, where the derivative vanishes and angles double.
+=CH|III|Signals, aliasing and sensitive systems
+LEAD: Some distortions invent things that were never there. Sample too slowly and a high tone returns wearing a low tone's face.
+CASE: A fictional film unit shoots a ceiling fan that appears to turn slowly backwards. The producer suspects a faulty camera. The sound editor, Joseph D'Souza, recognises the same arithmetic that once ruined a recording.
+OBJ: Predict an alias frequency ;; Distinguish linear from non-linear distortion of a signal ;; Show sensitivity to initial conditions
+BODY:
+## Sampling
+Sampling at rate fs can represent frequencies below fs/2 without ambiguity, the condition associated with Nyquist and Shannon. A tone at f above that limit is indistinguishable from one at the distance from f to the nearest multiple of fs. The fan is the visual version, with frames as samples.
+## Linear and non-linear
+A **linear** system may change the loudness and timing of each frequency but creates no new ones. A **non-linear** system creates harmonics and sum and difference tones. Engineers call both distortion; musicians usually mean the second. The test is simple: put in one sine wave and look for new peaks.
+## Distortion over time
+In Edward Lorenz's 1963 weather model, two nearly identical starts drift apart until they are unrelated. Each step distorts distances only slightly. Repetition compounds it. The invariant that remains is the shape of the attractor, not the path.
+LAB: An alias, a new harmonic and a butterfly
+```
+import numpy as np, matplotlib.pyplot as plt
+def peaks(x,fs,k=3):
+    X=np.abs(np.fft.rfft(x*np.hanning(len(x)))); f=np.fft.rfftfreq(len(x),1/fs)
+    idx=[i for i in range(1,len(X)-1) if X[i]>X[i-1] and X[i]>=X[i+1] and X[i]>.03*X.max()]
+    return sorted(round(float(f[i])) for i in sorted(idx,key=lambda i:-X[i])[:k])
+fs=1000; t=np.arange(fs)/fs
+print("900 Hz sampled at 1000 Hz looks like", peaks(np.sin(2*np.pi*900*t),fs),"Hz")
+x=np.sin(2*np.pi*50*t)
+print("linear gain:", peaks(3*x,fs), "  squared:", peaks(x**2,fs), "  clipped:", peaks(np.clip(3*x,-1,1),fs,3))
+def lorenz(p,n=6000,h=.005):
+    out=[]
+    for _ in range(n):
+        x_,y,z=p; p=p+h*np.array([10*(y-x_),x_*(28-z)-y,x_*y-8/3*z]); out.append(p)
+    return np.array(out)
+a=lorenz(np.array([1.,1,1])); b=lorenz(np.array([1.000001,1,1]))
+sep=np.linalg.norm(a-b,axis=1)
+print(f"separation: start 1e-06, end {sep[-1]:.2f}")
+plt.figure(figsize=(7,2.8)); plt.semilogy(np.arange(len(sep))*.005,sep,color="#0E7C7B"); plt.xlabel("time"); plt.ylabel("separation"); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The alias appears at 100 Hz. Clipping adds odd harmonics at 150 and 250 Hz. The separation grows by many orders of magnitude.
+STUDIO:
+@ Predict first :: 1300 Hz sampled at 1000 Hz :: Write the alias before running it :: Compare with the code
+@ Fan arithmetic :: Four blades at 24 frames a second :: Find a rotation speed that appears still :: Use the blade symmetry
+@ New peaks :: A cubic waveshaper :: Feed one sine and list peaks :: Explain each from a trigonometric identity
+@ Anti-alias :: The 900 Hz case :: Raise the sampling rate until the tone reads correctly :: State the threshold
+@ Chaos card :: The Lorenz run :: Fill R, T, I and d :: Your invariant cannot be the exact path
+PITFALLS: Removing aliasing after sampling, when it must be prevented before ;; Calling a simple filter non-linear ;; Quoting a chaotic trajectory to many digits as if it were stable
+QA: How can you detect non-linear distortion? :: Input a pure sine and look for new frequencies. ;; What does a 900 Hz tone become at a 1000 Hz sampling rate? :: A 100 Hz alias.

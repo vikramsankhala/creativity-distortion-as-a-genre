@@ -1,0 +1,153 @@
+=CH|VIII|Wit: two meanings in one short space
+LEAD: Wit bends language or a situation so that two readings arrive almost together. The reference is what the listener expected. The pleasure, when it comes, is in finding the second road.
+CASE: A fictional tea stall in Panvel wants a signboard line. The owner, Vandana Kulkarni, asks for something witty. Her nephew offers a pun that nobody can read from the road.
+OBJ: Name the two readings a witty line holds ;; Compare accounts of why people laugh ;; Test a line on listeners without explaining it first
+BODY:
+## An old observation
+The Natyashastra, the Sanskrit treatise on performance attributed to Bharata, names hasya, the comic, among its eight sentiments, and links it to distorted or ill-matched dress, ornament, speech and behaviour. Distortion sits at the root of this account.
+## Three families of explanation
+| Account | What it says | Names often cited | What it misses |
+| superiority | we laugh from a sense of being above | Plato, Aristotle, Hobbes | wordplay with no victim |
+| relief | laughter releases tension | Spencer, Freud | calm cleverness |
+| incongruity | something does not fit what was expected | Kant, Schopenhauer | why many misfits are not funny |
+Jerry Suls proposed in 1972 that for jokes the misfit must also be resolved: the listener finds the rule that makes it fit. Peter McGraw and Caleb Warren proposed in 2010 that humour arises when something is a violation and yet seems benign. None of these is settled.
+## Kinds of bend
+| Device | The bend | The invariant |
+| pun | one sound, two senses | the sound or spelling |
+| re-division | word breaks move | the letters |
+| understatement | scale shrinks | the facts |
+| chiasmus | order reverses | the words |
+## Three original lines
+"My compass will not discuss distortion. It only takes bearings." "The map of my debts uses an equal-area projection, so nothing looks smaller." "I asked the metronome for a break. It gave me exactly one beat." They are written for this book; judge them yourself.
+LAB: One string of letters, several readings
+```
+import matplotlib.pyplot as plt
+words=set("no now here where nowhere to get her together car pet carpet not able notable table is land island pen knife penknife".split())
+def readings(s):
+    if not s: return [[]]
+    return [[s[:i]]+r for i in range(1,len(s)+1) if s[:i] in words for r in readings(s[i:])]
+names=["nowhere","carpet","together","notable","island","penknife"]; n=[]
+for w in names:
+    r=readings(w); n.append(len(r)); print(f"{w:9s}", " / ".join(" ".join(x) for x in r))
+plt.figure(figsize=(7,2.6)); plt.bar(names,n,color="#0E7C7B"); plt.ylabel("readings"); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The letters stay fixed while the breaks move. The program counts divisions allowed by a small word list; it cannot tell which one is funny.
+STUDIO:
+@ Move the break :: Six ordinary words :: Find a second division :: A reader sees both
+@ Two senses :: A trade word you know :: Write a line using both senses :: Each sense is stated
+@ Understate :: A large nuisance :: Describe it as a very small one :: The facts stay true
+@ Turn it round :: A sentence with two nouns :: Swap them in the second half :: It still makes sense
+@ No explaining :: Your best line :: Say it once to three people :: Record what they understood
+PITFALLS: Explaining before the listener has tried ;; Puns that need spelling when spoken ;; Wit that depends on mocking an accent or a group
+QA: What did Suls add to incongruity? :: The incongruity has to be resolved. ;; What is held fixed in a re-divided word? :: The letters.
+=CH|VIII|Comic timing: surprise on a schedule
+LEAD: Timing is distortion in time. Establish a pattern, let it become safe, then move one event. Too early and there is no pattern; too late and nobody is waiting.
+CASE: A fictional school orchestra in Uran wants a closing piece that makes parents smile. The teacher, Rohan Sawant, has ten minutes of rehearsal and no wish to frighten anyone.
+OBJ: Measure surprise as the improbability of an event ;; Place a break after a pattern is established ;; Explain why a repeated surprise weakens
+BODY:
+## Two musical jokes
+Haydn's Symphony No. 94, written in 1791 and heard in London in 1792, interrupts a quiet slow-movement theme with a sudden loud chord, which gave it the name Surprise. Mozart's A Musical Joke, K. 522, of 1787, plays at writing and playing badly with great control.
+## Surprise as information
+If an event has probability p under what has been heard so far, its surprisal is -log2(p) bits. A loud note after many soft ones scores high. The second loud note scores less, because the listener has learned.
+## Face to face
+| Order | Distortion | The risk |
+| steady dynamic | one loud chord | startle instead of smile |
+| rule of three | third item swerves | predictable swerve |
+| even tempo | held pause | pause read as a mistake |
+LAB: Surprisal of a loud note, with a short original tune
+```
+import numpy as np, matplotlib.pyplot as plt
+from scipy.io import wavfile
+loud=[0]*15+[1]+[0]*6+[1]+[0]*3+[1]
+count=[1,1]; s=[]
+for e in loud:
+    s.append(-np.log2(count[e]/sum(count))); count[e]+=1
+for i,e in enumerate(loud):
+    if e: print(f"loud note at position {i+1:2d}: surprisal {s[i]:.2f} bits")
+print(f"typical soft note near position 15: {s[14]:.2f} bits")
+sr=22050; tune=[392,392,440,392,523,494,392,392,440,392,587,523,392,392,784,330,349,392,440,392,349,330,294,262,262,392]
+t=np.arange(int(sr*.28))/sr; env=np.minimum(1,t/.01)*np.exp(-t*7)
+x=np.concatenate([(.45 if e else .12)*env*np.sin(2*np.pi*f*t) for f,e in zip(tune,loud)])
+wavfile.write("out.wav",sr,(x*32767).astype(np.int16))
+plt.figure(figsize=(7,2.6)); plt.bar(range(1,len(s)+1),s,color=["#E8A317" if e else "#1F3A5F" for e in loud]); plt.xlabel("note"); plt.ylabel("surprisal (bits)"); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The first loud note scores about four bits and later ones less. The model counts only loud and soft; real listeners also hear pitch, style and the player's face. Start playback at a low volume.
+STUDIO:
+@ Three claps :: Your hands :: Two even claps, one displaced :: Listeners point to it
+@ Pause :: A short spoken line :: Try three pause lengths :: Note which one lands
+@ Warned ear :: The same surprise twice :: Ask which was stronger :: Record answers
+@ Wrong on purpose :: A known exercise you may play :: Make one obvious deliberate error :: Listeners know it was meant
+@ Gentle version :: Your surprise :: Reduce volume and keep the effect :: Nobody flinches
+PITFALLS: Loudness used in place of timing ;; Startling listeners with sensory sensitivity without warning ;; Repeating the trick until it becomes the order
+QA: When is surprisal high? :: When the event was improbable given what came before. ;; Why does a repeat weaken? :: The probability the listener assigns has risen.
+=CH|VIII|Comic logic: false proofs and consistent nonsense
+LEAD: Some wit is rigorous. It makes one illegal move, hides it well and then reasons perfectly. The fun and the lesson are in finding the step.
+CASE: A fictional tutorial group in Pen is shown that two equals one. A student, Zoya Merchant, says every line looks right. Her tutor asks her to test the lines with numbers.
+OBJ: Locate the first invalid step in a false argument ;; State the condition the step ignored ;; Build an absurd world that stays consistent
+BODY:
+## The classic
+Start with a = b. Multiply, subtract, factorise, cancel and arrive at 2 = 1. The cancellation divides by a - b, which is zero.
+## Absurdity with rules
+Nonsense writing often keeps grammar, and comic fantasy often keeps one impossible rule with complete seriousness. Chapter 6 treats consistency in invented worlds.
+## The card here
+The reference is a valid rule. The twist is using it outside its condition. The invariant is the appearance of logic. Disclosure matters: a puzzle announces that something is wrong, a swindle does not.
+LAB: Find the first false line
+```
+import matplotlib.pyplot as plt
+a=b=3.0
+steps=[("a = b",a,b),("a*a = a*b",a*a,a*b),("a*a - b*b = a*b - b*b",a*a-b*b,a*b-b*b),("(a-b)(a+b) = b(a-b)",(a-b)*(a+b),b*(a-b)),("a + b = b",a+b,b),("2 = 1",2,1)]
+ok=[]
+for i,(txt,l,r) in enumerate(steps,1):
+    ok.append(l==r); print(f"line {i}: {txt:24s} left {l:4.1f} right {r:4.1f}  {'holds' if l==r else 'FALSE'}")
+k=ok.index(False)+1; print(f"first false line: {k}; the divisor a - b used to reach it is {a-b:.1f}")
+plt.figure(figsize=(7,2.4)); plt.bar(range(1,7),[1]*6,color=["#0E7C7B" if v else "#E8A317" for v in ok]); plt.yticks([]); plt.xlabel("line (teal holds, amber is false)"); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: Every line up to the fourth holds. The fifth does not, because both sides were divided by zero.
+STUDIO:
+@ Find the step :: A false proof from a puzzle you invent or know :: Test each line with numbers :: The first false line is named
+@ Plant one :: A short correct derivation :: Insert one illegal move :: A partner must find it
+@ One rule :: An impossible household rule :: Write five strict consequences :: No consequence contradicts it
+@ Literal reading :: A common idiom :: Follow it literally for a paragraph :: Each step follows
+@ Announce it :: Your planted error :: Label it as a puzzle :: A reader knows to doubt
+PITFALLS: Posting a false proof as a fact ;; Errors that rest on a typing slip ;; Absurdity with no rule, which soon tires
+QA: What is wrong with cancelling a - b when a equals b? :: It divides by zero. ;; What separates a puzzle from a swindle? :: The audience is told, or can know, that something is wrong.
+=CH|VIII|Humour with care: who laughs, and at what
+LEAD: The same bend that delights one group can wound another. A witty maker answers the sixth question and one more: who pays for the laugh?
+CASE: A fictional office in Kharghar plans a farewell skit about a retiring manager. The organiser, Gaurav Nair, has six sketches. Two colleagues find one of them very funny and one finds it cruel.
+OBJ: Check a joke for target, harm, consent and clarity ;; Use differing reactions as information ;; Repair or drop material without pretending it was fine
+BODY:
+## Violation and safety
+On the benign violation account, what is only safe is dull and what is only a violation is alarming. Distance, play and shared understanding affect which one an audience receives. It is one theory, offered here as a lens.
+## Four checks
+| Check | Question |
+| target | is the butt a choice or role, or who someone is |
+| power | can the target answer back safely |
+| consent | would the person named welcome it |
+| clarity | will anyone mistake it for a true claim |
+## Satire and disclosure
+Satire distorts to criticise. It works when readers can tell it is satire and what it is aimed at. Shared without its frame, it can be taken as report. Keep the label with the piece.
+## At work and in products
+A playful error message can help on a good day and grate when money or health is at stake. Say what happened and what to do first; add wit only where nothing is lost.
+> If it needs the target to be absent, think again.
+LAB: Where two audiences disagree
+```
+import numpy as np, matplotlib.pyplot as plt
+names=["own mistake","office printer","his punctual habits","his accent","the new policy"]
+team=np.array([[4.4,.2],[4.1,.1],[3.8,.9],[3.0,2.1],[3.5,1.2]])      # invented ratings, 0 to 5: fun, hurt
+others=np.array([[4.0,.3],[3.9,.1],[3.1,1.4],[1.2,4.3],[3.2,1.0]])
+plt.figure(figsize=(7,3.6))
+for n,a,b in zip(names,team,others):
+    gap=np.linalg.norm(a-b); flag=max(a[1],b[1])>=2
+    print(f"{n:20s} gap {gap:.1f}  highest hurt {max(a[1],b[1]):.1f}  {'drop or rework' if flag else 'keep, then ask the person'}")
+    plt.plot(*zip(a,b),color="#9aa5b1",lw=1); plt.plot(*a,"o",color="#1F3A5F"); plt.plot(*b,"o",color="#E8A317"); plt.annotate(n,a,fontsize=8,xytext=(6,{"own mistake":14,"office printer":-16}.get(n,5)),textcoords="offset points")
+plt.axhline(2,ls="--",color="#B4232A",lw=.8); plt.xlim(0,6); plt.ylim(-.3,5); plt.xlabel("fun"); plt.ylabel("hurt"); plt.tight_layout(); plt.savefig("fig.svg")
+```
+NOTE: The average of the two groups would hide the sketch that one of them finds hurtful. The ratings and the threshold are invented; a real objection deserves a conversation, not only a number.
+STUDIO:
+@ Change the target :: A joke about a person :: Aim it at your own error or a shared object :: It still works
+@ Two audiences :: Three lines :: Collect fun and hurt separately :: Differences are discussed
+@ Frame it :: A satirical notice you write :: Add a label that survives a screenshot :: A stranger knows it is satire
+@ Serious screen :: A payment or health message mock-up :: Remove the joke and compare :: Testers know what to do
+@ Say sorry :: A joke that landed badly, invented :: Write a short repair :: It does not blame the listener
+PITFALLS: Calling an objection a lack of humour ;; Private jokes in public channels ;; Satire stripped of its frame
+QA: What are the four checks? :: Target, power, consent and clarity. ;; Why not average two audiences? :: It can hide serious hurt in one of them.
